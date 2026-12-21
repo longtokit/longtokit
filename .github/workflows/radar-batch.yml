@@ -1,0 +1,25 @@
+# Rug Radar batch: 100 tokens per network (Solana, Base) every 4 hours (6 a day) at 00:07, 04:07, 08:07, 12:07, 16:07, 20:07 UTC.
+# Vercel Hobby only runs crons once a day, so GitHub Actions calls the endpoint instead.
+# Repo → Settings → Secrets and variables → Actions: LONGTOKIT_URL (https://<your-deployment>) and CRON_SECRET.
+name: Rug Radar batch
+on:
+  schedule:
+    - cron: "7 0,4,8,12,16,20 * * *"
+  workflow_dispatch: {}
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Build the batch (call until done)
+        env:
+          URL: ${{ secrets.LONGTOKIT_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            out=$(curl -sS -m 75 -H "authorization: Bearer $CRON_SECRET" "$URL/api/cron/batch" || echo '{}')
+            echo "[$i] $out" | cut -c1-600
+            if echo "$out" | grep -q '"done":true,"runs"'; then exit 0; fi
+            sleep 5
+          done
+          echo "batch not finished after 12 calls" && exit 1

@@ -1,0 +1,517 @@
+{
+  "_about": "LongToKit token policy for the Chainlink for Agents SVAs. Checked by agent/chainlink/token-policy.ts before any swap. Edit by hand; re-run `npm run agent:policy -- refresh` notes in docs/agent.",
+  "updatedAt": "2026-12-16",
+  "agentAddress": "0x5Ee98E26045d87Fccdf9832B03A9c97f338738C0",
+  "chains": {
+    "base": {
+      "chainSelector": "15971525489660198786",
+      "chainId": 8453,
+      "sva": "0xf36f780557d0b6f4bb73b126cdbbf14e507c92ec"
+    },
+    "polygon": {
+      "chainSelector": "4051577828743386545",
+      "chainId": 137,
+      "sva": "0x62b1b147153a4f7420dbf001d040c485f76527d7"
+    },
+    "ethereum": {
+      "chainSelector": "5009297550715157269",
+      "chainId": 1,
+      "sva": "0x89b3296a535c2c61668c981e6d2fbed3c5ba5486"
+    },
+    "arbitrum": {
+      "chainSelector": "4949039107694359620",
+      "chainId": 42161,
+      "sva": null
+    }
+  },
+  "denylist": [
+    {
+      "chain": "base",
+      "address": "0x4a001e6a30c482918cdc6ecdae6d4a229ebc82d1",
+      "symbol": "Monarch",
+      "reason": "unsolicited airdrop into SVA (2026-09-20), not a Chainlink-supported token"
+    },
+    {
+      "chain": "base",
+      "address": "0xe682a445a34d1d15d6a76a89f7cb5944e6bb5fd5",
+      "symbol": "wTAo",
+      "reason": "unsolicited airdrop into SVA (2026-09-09), imitates wrapped TAO"
+    },
+    {
+      "chain": "base",
+      "address": "0x5d8f3a08d1facd43f7101e384179125109d0d3e4",
+      "symbol": "Zama",
+      "reason": "unsolicited airdrops into SVA (2026-09-07/08, 3x)"
+    },
+    {
+      "chain": "base",
+      "address": "0x4bf3820fe8f4efb1cbc5d6cd509368525d350c48",
+      "symbol": "Cyrus",
+      "reason": "unsolicited airdrops into SVA (2026-09-05/06, 4x)"
+    },
+    {
+      "chain": "base",
+      "address": "0x4c3565954f58b5211aa56ef48e1eecc52f264466",
+      "symbol": "Fold",
+      "reason": "unsolicited airdrop into SVA (2026-09-03)"
+    }
+  ],
+  "allowOnlySupported": true,
+  "supportedTokens": [
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "AAVE",
+      "address": "0x63706e401c06ac8513145b7687A14804d17f814b"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "AAVE",
+      "address": "0xD6DF932A45C0f255f85145f286eA0b292B21C90B"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "AAVE",
+      "address": "0xba5DdD1f9d7F570dc94a51479a000E3BCE967196"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "AAVE",
+      "address": "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "ANIME",
+      "address": "0x37a645648dF29205C6261289983FB04ECD70b4B3"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "ANIME",
+      "address": "0x4DC26fC5854e7648a064a4ABD590bBE71724C277"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "APE",
+      "address": "0xB7b31a6BC18e48888545CE79e83E06003bE70930"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "APE",
+      "address": "0x7f9FBf9bDd3F4105C478b996B648FE6e828a1e98"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "APE",
+      "address": "0x4d224452801ACEd8B2F0aebE155379bb5D594381"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "ARB",
+      "address": "0x912CE59144191C1204E64559FE8253a0e49E6548"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "ARB",
+      "address": "0xB50721BCf8d664c30412Cfbc6cf7a15145234ad1"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "ASTR",
+      "address": "0xF27441230EADEaC85B764610325Cc9a0D7859689"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "BNB",
+      "address": "0xB8c77482e45F1F44dE1745F52C74426C631bDD52"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "BONK",
+      "address": "0xe5B49820e5A1063F6F4DdF851327b5E8B2301048"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "BONK",
+      "address": "0x09199d9A5F4448D0848e4395D065e1ad9c4a1F74"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "BONK",
+      "address": "0x1151CB3d861920e07a38e03eEAd12C32178567F6"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "BTC",
+      "address": "0x0555E30da8f98308EdB960aa94C0Db47230d2B9c"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "BTC",
+      "address": "0x1BFD67037B42Cf73acF2047067bd4F2C47D9BfD6"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "BTC",
+      "address": "0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "BTC",
+      "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "CHZ",
+      "address": "0x70c8392DE9b39a1E48d12A70Af6FF4Be25D6D0A2"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "CHZ",
+      "address": "0x3506424F91fD33084466F402d5D97f05F8e3b4AF"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "DYDX",
+      "address": "0x4C3bF0a3DE9524aF68327d1D2558a3B70d17D42a"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "DYDX",
+      "address": "0x51863cB90Ce5d6dA9663106F292fA27c8CC90c5a"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "DYDX",
+      "address": "0x92D6C1e31e14520e676a687F0a93788B716BEff5"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "EIGEN",
+      "address": "0x2081Ab0D9EC9e4303234Ab26D86b20B3367946ee"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "EIGEN",
+      "address": "0x606C3e5075e5555e79Aa15F1E9FACB776F96C248"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "EIGEN",
+      "address": "0xec53bF9167f50cDEB3Ae105f56099aaaB9061F83"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "ENA",
+      "address": "0x58538e6A46E07434d7E7375Bc268D3cb839C0133"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "ENA",
+      "address": "0xdf8F0c63D9335A0AbD89F9F752d293A98EA977d8"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "ENA",
+      "address": "0x57e114B691Db790C35207b2e685D4A43181e6061"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "ETH",
+      "address": "0x0000000000000000000000000000000000000000"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "ETH",
+      "address": "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "ETH",
+      "address": "0x0000000000000000000000000000000000000000"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "ETH",
+      "address": "0x0000000000000000000000000000000000000000"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "FET",
+      "address": "0x74F804B4140ee70830B3Eef4e690325841575F89"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "FET",
+      "address": "0x7583FEDDbceFA813dc18259940F76a02710A8905"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "FET",
+      "address": "0x4BE87C766A7CE11D5Cc864b6C3Abb7457dCC4cC9"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "FET",
+      "address": "0xaea46A60368A7bD060eec7DF8CBa43b7EF41Ad85"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "FLOKI",
+      "address": "0xcf0C122c6b73ff809C693DB761e7BaeBe62b6a2E"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "GALA",
+      "address": "0xd1d2Eb1B1e90B638588728b4130137D262C87cae"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "GMX",
+      "address": "0xfc5A1A6EB076a2C7aD06eD22C90d7E710E35ad0a"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "ICP",
+      "address": "0x00f3C42833C3170159af4E92dbb451Fb3F708917"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "ICP",
+      "address": "0x00f3C42833C3170159af4E92dbb451Fb3F708917"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "INJ",
+      "address": "0xe28b3B32B6c345A34Ff64674606124Dd5Aceca30"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "LDO",
+      "address": "0xC3C7d422809852031b44ab29EEC9F1EfF2A58756"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "LDO",
+      "address": "0x13Ad51ed4F1B7e9Dc168d8a00cB3f4dDD85EfA60"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "LDO",
+      "address": "0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "LINK",
+      "address": "0x88Fb150BDc53A65fe94Dea0c9BA0a6dAf8C6e196"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "LINK",
+      "address": "0xb0897686c545045aFc77CF20eC7A532E3120E0F1"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "LINK",
+      "address": "0xf97f4df75117a78c1A5a0DBb814Af92458539FB4"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "LINK",
+      "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "MOODENG",
+      "address": "0x28561B8A2360F463011c16b6Cc0B0cbEF8dbBcad"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "ONDO",
+      "address": "0xA2d52A05B8Bead5d824DF54Dd1AA63188B37A5E7"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "ONDO",
+      "address": "0xfAbA6f8e4a5E8Ab82F62fe7C39859FA577269BE3"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "PAXG",
+      "address": "0x45804880De22913dAFE09f4980848ECE6EcbAf78"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "PENDLE",
+      "address": "0xA99F6e6785Da0F5d6fB42495Fe424BCE029Eeb3E"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "PENDLE",
+      "address": "0x1D47e931F82bb9F8D967F0Cc3288268449835806"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "PENDLE",
+      "address": "0x0c880f6761F1af8d9Aa9C466984b80DAb9a8c9e8"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "PENDLE",
+      "address": "0x808507121B80c02388fAd14726482e061B8da827"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "PENGU",
+      "address": "0x6418c0dd099a9FDA397C766304CDd918233E8847"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "PEPE",
+      "address": "0x25d887Ce7a35172C62FeBFD67a1856F20FaEbB00"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "PEPE",
+      "address": "0x6982508145454Ce325dDbE47a25d4ec3d2311933"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "POL",
+      "address": "0x0000000000000000000000000000000000001010"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "POL",
+      "address": "0x044d8e7F3A17751D521efEa8CCf9282268fE08CC"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "POL",
+      "address": "0x455e53CBB86018Ac2B8092FdCd39d8444aFFC3F6"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "RENDER",
+      "address": "0x6De037ef9aD2725EB40118Bb1702EBb27e4Aeb24"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "SHIB",
+      "address": "0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "STETH",
+      "address": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "UNI",
+      "address": "0xc3De830EA07524a0761646a6a4e4be0e114a3C83"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "UNI",
+      "address": "0xb33EaAd8d922B1083446DC23f610c2567fB5180f"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "UNI",
+      "address": "0xFa7F8980b0f1E64A2062791cc3b0871572f1F7f0"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "UNI",
+      "address": "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "USDC",
+      "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "USDC",
+      "address": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "USDC",
+      "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "USDC",
+      "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "USDT",
+      "address": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "USDT",
+      "address": "0xc2132D05D31c914a87C6611C10748AEb04B58e8F"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "USDT",
+      "address": "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "USDT",
+      "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "USDe",
+      "address": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "USDe",
+      "address": "0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "USDe",
+      "address": "0x4c9EDD5852cd905f086C759E8383e09bff1E68B3"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "VIRTUAL",
+      "address": "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "VIRTUAL",
+      "address": "0x44ff8620b8cA30902395A7bD3F2407e1A091BF73"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "WLD",
+      "address": "0x163f8C2467924be0ae7B5347228CABF260318753"
+    },
+    {
+      "chainSelector": "15971525489660198786",
+      "symbol": "ZRO",
+      "address": "0x6985884C4392D348587B19cb9eAAf157F13271cd"
+    },
+    {
+      "chainSelector": "4051577828743386545",
+      "symbol": "ZRO",
+      "address": "0x6985884C4392D348587B19cb9eAAf157F13271cd"
+    },
+    {
+      "chainSelector": "4949039107694359620",
+      "symbol": "ZRO",
+      "address": "0x6985884C4392D348587B19cb9eAAf157F13271cd"
+    },
+    {
+      "chainSelector": "5009297550715157269",
+      "symbol": "ZRO",
+      "address": "0x6985884C4392D348587B19cb9eAAf157F13271cd"
+    }
+  ]
+}

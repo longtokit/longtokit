@@ -1,0 +1,20 @@
+{
+  "name": "longto-oracle-workflow",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "bun x cre-setup",
+    "compile": "bun x cre-compile main.ts dist/workflow.wasm",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@chainlink/cre-sdk": "^1.25.0",
+    "viem": "^2.31.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.9.0"
+  }
+}

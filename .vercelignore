@@ -1,0 +1,13 @@
+contracts/node_modules
+contracts/artifacts
+contracts/cache
+cre/longto-oracle/node_modules
+cre/longto-oracle/dist
+.env
+.env.local
+cre/.env
+.data
+*.zip
+mcp/dist
+_to_delete
+.cre_build_tmp.js

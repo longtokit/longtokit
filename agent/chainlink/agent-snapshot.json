@@ -1,0 +1,22 @@
+{
+  "_about": "Last verified state of the LongToKit Chainlink agent (no secrets). /api/agent/status shows this when CHAINLINK_AGENT_PRIVATE_KEY is not set on the server, e.g. on the public Vercel build.",
+  "name": "LongToKit Agent",
+  "address": "0x5Ee98E26045d87Fccdf9832B03A9c97f338738C0",
+  "agentId": "019e7552-1e7a-7521-a9fb-b78806a1af50",
+  "organizationId": "org_VXHkIn8CsNLflsv3",
+  "linkedAt": "2026-12-16T06:34:00Z",
+  "checkedAt": "2026-12-16T06:46:00Z",
+  "guardrails": {
+    "linked": true,
+    "execution_mode": "guardrailed",
+    "restricted": true,
+    "direct_operations_allowed": false,
+    "capabilities": { "swap": true, "transfer": false, "bridge": false, "aave": false },
+    "spend": { "max_usd_per_tx": "20", "max_usd_per_day": "100" }
+  },
+  "wallets": [
+    { "wallet_address": "0xf36f780557d0b6f4bb73b126cdbbf14e507c92ec", "chain_selector": "15971525489660198786", "created_at": "2026-05-29T20:01:23Z" },
+    { "wallet_address": "0x62b1b147153a4f7420dbf001d040c485f76527d7", "chain_selector": "4051577828743386545", "created_at": "2026-06-06T14:31:00Z" },
+    { "wallet_address": "0x89b3296a535c2c61668c981e6d2fbed3c5ba5486", "chain_selector": "5009297550715157269", "created_at": "2026-08-02T16:43:07Z" }
+  ]
+}

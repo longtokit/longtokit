@@ -1,0 +1,56 @@
+{
+  "name": "@longtokit/sdk",
+  "version": "0.4.0",
+  "description": "Rug-risk checks for Solana and Base tokens before an AI agent trades: SAFE, CAUTION or BLOCK with reasons. Pays per call with x402 (USDC on Solana or Base).",
+  "keywords": [
+    "solana",
+    "ai-agent",
+    "rug-pull",
+    "token-safety",
+    "x402",
+    "coingecko",
+    "base"
+  ],
+  "license": "MIT",
+  "author": "LongToKit <use@longtokit.xyz> (https://longtokit.xyz)",
+  "homepage": "https://longtokit.xyz",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean --target node20",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@scure/base": "^2.5.1",
+    "@solana/kit": "^8.6.0",
+    "@x402/evm": "^2.34.0",
+    "@x402/fetch": "^2.34.0",
+    "@x402/svm": "^2.34.0",
+    "viem": "^2.58.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/longtokit/longtokit.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/longtokit/longtokit/issues",
+    "email": "use@longtokit.xyz"
+  }
+}

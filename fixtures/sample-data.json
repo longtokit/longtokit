@@ -1,0 +1,1366 @@
+{
+  "_note": "SYNTHETIC sample data shaped like CoinGecko onchain API responses. Not real tokens.",
+  "ethUsdFallback": 3000,
+  "0x00000000000000000000000000000000000a11ce": {
+    "token": {
+      "data": {
+        "id": "base_0x00000000000000000000000000000000000a11ce",
+        "type": "token",
+        "attributes": {
+          "address": "0x00000000000000000000000000000000000a11ce",
+          "name": "Good Cat (sample)",
+          "symbol": "GOODCAT",
+          "decimals": 18,
+          "price_usd": "0.0421",
+          "fdv_usd": "42100000",
+          "total_reserve_in_usd": "1250000",
+          "volume_usd": {
+            "h24": "640000"
+          },
+          "market_cap_usd": null
+        }
+      },
+      "included": [
+        {
+          "id": "base_0xcccdcac000000000000000000000000000000000",
+          "type": "pool",
+          "attributes": {
+            "address": "0xcccdcac000000000000000000000000000000000",
+            "name": "GOODCAT / WETH",
+            "pool_created_at": "2026-05-18T09:00:00.000Z",
+            "base_token_price_usd": "0.0421",
+            "base_token_price_native_currency": "0.000014033333333333333",
+            "quote_token_price_native_currency": "1.0",
+            "reserve_in_usd": "1250000",
+            "price_change_percentage": {
+              "h1": "0.4",
+              "h24": "6.2"
+            },
+            "transactions": {
+              "h24": {
+                "buys": 1830,
+                "sells": 1712,
+                "buyers": 1098,
+                "sellers": 1027
+              }
+            },
+            "volume_usd": {
+              "h24": "640000"
+            }
+          },
+          "relationships": {
+            "base_token": {
+              "data": {
+                "id": "base_0x00000000000000000000000000000000000a11ce",
+                "type": "token"
+              }
+            },
+            "quote_token": {
+              "data": {
+                "id": "base_0x4200000000000000000000000000000000000006",
+                "type": "token"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "info": {
+      "data": {
+        "id": "base_0x00000000000000000000000000000000000a11ce",
+        "type": "token",
+        "attributes": {
+          "address": "0x00000000000000000000000000000000000a11ce",
+          "name": "Good Cat (sample)",
+          "symbol": "GOODCAT",
+          "gt_score": 82.5,
+          "holders": {
+            "count": 18400,
+            "distribution_percentage": {
+              "top_10": "22.4",
+              "11_20": "8.1",
+              "21_40": "6.3",
+              "rest": "63.199999999999996"
+            }
+          },
+          "mint_authority": "no",
+          "freeze_authority": "no",
+          "is_honeypot": "no"
+        }
+      }
+    },
+    "trades": {
+      "data": [
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "5",
+            "tx_from_address": "0x1236c4e6ae74d96418a7510329cbda586a520993",
+            "block_timestamp": "2026-12-14T09:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "42",
+            "tx_from_address": "0xff7105cf95b447da1b92b9c333b2488a40a667af",
+            "block_timestamp": "2026-12-14T08:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "79",
+            "tx_from_address": "0xe9ccbb8323960f1780e10e29d8ad215f69ffd1a7",
+            "block_timestamp": "2026-12-14T08:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "116",
+            "tx_from_address": "0x917c17ffaf73668edc81c9dc25ca6ed703f07859",
+            "block_timestamp": "2026-12-14T08:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "153",
+            "tx_from_address": "0x65daca55879792d3dde5ad2a5d69336a4af7e1ec",
+            "block_timestamp": "2026-12-14T08:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "190",
+            "tx_from_address": "0x12b25c4ecab651f40b37ee2afa693f374118d2d4",
+            "block_timestamp": "2026-12-14T07:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "227",
+            "tx_from_address": "0x05eee68435a478c457f7c57f3e3c3222fe218a61",
+            "block_timestamp": "2026-12-14T07:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "264",
+            "tx_from_address": "0x03065bd92cd9cf207eeec75b115026d908a7de66",
+            "block_timestamp": "2026-12-14T07:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "301",
+            "tx_from_address": "0x53209730a4dbb29236286b2ee2400fd92b67c02c",
+            "block_timestamp": "2026-12-14T07:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "338",
+            "tx_from_address": "0xfd6affd65fddb62dd4349e0eeb6d3e78ad795ee1",
+            "block_timestamp": "2026-12-14T06:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "375",
+            "tx_from_address": "0x34a690e19ac163dc9bb1129832f9bca809eac810",
+            "block_timestamp": "2026-12-14T06:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "412",
+            "tx_from_address": "0xb02055e964d4215fc5e80cee325f20063f151721",
+            "block_timestamp": "2026-12-14T06:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "449",
+            "tx_from_address": "0x267badd1a4cb315a01b6a79d439d14e575c9e240",
+            "block_timestamp": "2026-12-14T06:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "486",
+            "tx_from_address": "0xc041a2d1039922b9f2432843771e3b884b6cd6b2",
+            "block_timestamp": "2026-12-14T05:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "523",
+            "tx_from_address": "0x024c475c9bc38bae19bee52e21e89e96b45b4902",
+            "block_timestamp": "2026-12-14T05:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "560",
+            "tx_from_address": "0xe1c36fe10e1eb0bb5b53b5c2d698502f851c8a18",
+            "block_timestamp": "2026-12-14T05:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "597",
+            "tx_from_address": "0x7aaf43d2b07b8c0d75efca27c4b9e78955c91add",
+            "block_timestamp": "2026-12-14T05:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "634",
+            "tx_from_address": "0x80e7806d3b2c6580806f28dad9a941636b6c20e6",
+            "block_timestamp": "2026-12-14T04:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "671",
+            "tx_from_address": "0x15002613820544e5ce6099c5dd37e36ce806ac30",
+            "block_timestamp": "2026-12-14T04:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "708",
+            "tx_from_address": "0xc3760f944f13bd8994f22089a17d65baca799bec",
+            "block_timestamp": "2026-12-14T04:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "745",
+            "tx_from_address": "0xcdf8a3fd7f50bcfa04a6a34f2cd06f82947a9b52",
+            "block_timestamp": "2026-12-14T04:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "782",
+            "tx_from_address": "0x6095a0feb2ecaade51ca86cf99789f9dc8aee36f",
+            "block_timestamp": "2026-12-14T03:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "819",
+            "tx_from_address": "0x53c3d61624852c7b1d895fac59d98144b78bd7d7",
+            "block_timestamp": "2026-12-14T03:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "856",
+            "tx_from_address": "0x040cdefd61add9cdf2562ae3f8847888ce01bc21",
+            "block_timestamp": "2026-12-14T03:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "893",
+            "tx_from_address": "0x626e9333407838fc93902ae292070cd2865d4f88",
+            "block_timestamp": "2026-12-14T03:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "30",
+            "tx_from_address": "0xe5d7933866c2be9365d1846f5812c042697ad55d",
+            "block_timestamp": "2026-12-14T02:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "67",
+            "tx_from_address": "0xa2d8f75257212f81d4b995f6c315f00d20e61a1e",
+            "block_timestamp": "2026-12-14T02:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "104",
+            "tx_from_address": "0xf966f3f5ada13385261596bc2239867d4b3a6a9e",
+            "block_timestamp": "2026-12-14T02:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "141",
+            "tx_from_address": "0x71357b6c2f2bbf1c636d0eabdfd5b4198505a6af",
+            "block_timestamp": "2026-12-14T02:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "178",
+            "tx_from_address": "0x17fbdf4a98f9bf955cab70f0e95029463b53235f",
+            "block_timestamp": "2026-12-14T01:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "215",
+            "tx_from_address": "0x1236c4e6ae74d96418a7510329cbda586a520993",
+            "block_timestamp": "2026-12-14T01:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "252",
+            "tx_from_address": "0xff7105cf95b447da1b92b9c333b2488a40a667af",
+            "block_timestamp": "2026-12-14T01:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "289",
+            "tx_from_address": "0xe9ccbb8323960f1780e10e29d8ad215f69ffd1a7",
+            "block_timestamp": "2026-12-14T01:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "326",
+            "tx_from_address": "0x917c17ffaf73668edc81c9dc25ca6ed703f07859",
+            "block_timestamp": "2026-12-14T00:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "363",
+            "tx_from_address": "0x65daca55879792d3dde5ad2a5d69336a4af7e1ec",
+            "block_timestamp": "2026-12-14T00:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "400",
+            "tx_from_address": "0x12b25c4ecab651f40b37ee2afa693f374118d2d4",
+            "block_timestamp": "2026-12-14T00:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "437",
+            "tx_from_address": "0x05eee68435a478c457f7c57f3e3c3222fe218a61",
+            "block_timestamp": "2026-12-14T00:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "474",
+            "tx_from_address": "0x03065bd92cd9cf207eeec75b115026d908a7de66",
+            "block_timestamp": "2026-12-13T23:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "511",
+            "tx_from_address": "0x53209730a4dbb29236286b2ee2400fd92b67c02c",
+            "block_timestamp": "2026-12-13T23:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "548",
+            "tx_from_address": "0xfd6affd65fddb62dd4349e0eeb6d3e78ad795ee1",
+            "block_timestamp": "2026-12-13T23:15:00.000Z"
+          }
+        }
+      ]
+    },
+    "pool": "0xcccdcac000000000000000000000000000000000"
+  },
+  "0x000000000000000000000000000000000000beef": {
+    "token": {
+      "data": {
+        "id": "base_0x000000000000000000000000000000000000beef",
+        "type": "token",
+        "attributes": {
+          "address": "0x000000000000000000000000000000000000beef",
+          "name": "Trap Dog (sample)",
+          "symbol": "TRAPDOG",
+          "decimals": 18,
+          "price_usd": "0.00091",
+          "fdv_usd": "910000",
+          "total_reserve_in_usd": "88000",
+          "volume_usd": {
+            "h24": "310000"
+          },
+          "market_cap_usd": null
+        }
+      },
+      "included": [
+        {
+          "id": "base_0xccacdcc000000000000000000000000000000000",
+          "type": "pool",
+          "attributes": {
+            "address": "0xccacdcc000000000000000000000000000000000",
+            "name": "TRAPDOG / WETH",
+            "pool_created_at": "2026-12-14T00:00:00.000Z",
+            "base_token_price_usd": "0.00091",
+            "base_token_price_native_currency": "3.033333333333333e-7",
+            "quote_token_price_native_currency": "1.0",
+            "reserve_in_usd": "88000",
+            "price_change_percentage": {
+              "h1": "0.4",
+              "h24": "340"
+            },
+            "transactions": {
+              "h24": {
+                "buys": 412,
+                "sells": 0,
+                "buyers": 247,
+                "sellers": 0
+              }
+            },
+            "volume_usd": {
+              "h24": "310000"
+            }
+          },
+          "relationships": {
+            "base_token": {
+              "data": {
+                "id": "base_0x000000000000000000000000000000000000beef",
+                "type": "token"
+              }
+            },
+            "quote_token": {
+              "data": {
+                "id": "base_0x4200000000000000000000000000000000000006",
+                "type": "token"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "info": {
+      "data": {
+        "id": "base_0x000000000000000000000000000000000000beef",
+        "type": "token",
+        "attributes": {
+          "address": "0x000000000000000000000000000000000000beef",
+          "name": "Trap Dog (sample)",
+          "symbol": "TRAPDOG",
+          "gt_score": 18,
+          "holders": {
+            "count": 96,
+            "distribution_percentage": {
+              "top_10": "91.3",
+              "11_20": "8.1",
+              "21_40": "6.3",
+              "rest": "-5.6999999999999975"
+            }
+          },
+          "mint_authority": "yes",
+          "freeze_authority": "no",
+          "is_honeypot": "yes"
+        }
+      }
+    },
+    "trades": {
+      "data": [
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "5",
+            "tx_from_address": "0x82f94ba4f9f171f55173f8baba5d5e0ee9b73185",
+            "block_timestamp": "2026-12-14T09:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "42",
+            "tx_from_address": "0x66ace56c7c690db532c99e0bbc4ee97a6305ddd6",
+            "block_timestamp": "2026-12-14T08:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "79",
+            "tx_from_address": "0x7c29ffa25c3d05cd78c6874769513110e541621b",
+            "block_timestamp": "2026-12-14T08:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "116",
+            "tx_from_address": "0xddf240899c3a98db65f012f9541f9646b4aa4a56",
+            "block_timestamp": "2026-12-14T08:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "153",
+            "tx_from_address": "0x27f9e749f0d88e4fdccaf7804c74d5484b0ce9af",
+            "block_timestamp": "2026-12-14T08:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "190",
+            "tx_from_address": "0xdaa7d63a8cb8ef438b7269a1ad0bd948ac52776e",
+            "block_timestamp": "2026-12-14T07:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "227",
+            "tx_from_address": "0xf21c553d9b95034362441187aa7e1fb172837434",
+            "block_timestamp": "2026-12-14T07:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "264",
+            "tx_from_address": "0xf3e175c14039658be12c120fe309fef10a25f961",
+            "block_timestamp": "2026-12-14T07:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "301",
+            "tx_from_address": "0x95b0d43fbcb39294cde2720b6a7c0ffb64895d15",
+            "block_timestamp": "2026-12-14T07:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "338",
+            "tx_from_address": "0xc5f489cfd0e0b7c6ada3591646ba96a08c3ea058",
+            "block_timestamp": "2026-12-14T06:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "375",
+            "tx_from_address": "0xb84605f8f5339b0c7cee7d61c237e70c230df068",
+            "block_timestamp": "2026-12-14T06:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "412",
+            "tx_from_address": "0x03a10ec0e3e7fb46b591cb59a9cc6f4aaa919495",
+            "block_timestamp": "2026-12-14T06:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "449",
+            "tx_from_address": "0xfa712e610438b5f405a76df31b120ead058a078a",
+            "block_timestamp": "2026-12-14T06:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "486",
+            "tx_from_address": "0x69d10637f8b8ba7feb79844dd4f2521b55960f1c",
+            "block_timestamp": "2026-12-14T05:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "523",
+            "tx_from_address": "0xa277c984a4beafa803f3744542a2c81413e2e131",
+            "block_timestamp": "2026-12-14T05:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "560",
+            "tx_from_address": "0x15e87c940a71c7120501f57880b5adb423f66a74",
+            "block_timestamp": "2026-12-14T05:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "597",
+            "tx_from_address": "0x8a26c1fe14c13331ad03a789ec53e7039fcb7a38",
+            "block_timestamp": "2026-12-14T05:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "634",
+            "tx_from_address": "0xd2b4678c4798164995d0a33004f5a9b2e0c60c13",
+            "block_timestamp": "2026-12-14T04:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "671",
+            "tx_from_address": "0x6fe65041b787f85119d7d01c014fc7781382c1ba",
+            "block_timestamp": "2026-12-14T04:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "708",
+            "tx_from_address": "0x64e802d5557ca3c5243eb7c3fb88a2bd306130e7",
+            "block_timestamp": "2026-12-14T04:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "745",
+            "tx_from_address": "0x2e2ff3812c30bf98e3145da4893caf8500b9787a",
+            "block_timestamp": "2026-12-14T04:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "782",
+            "tx_from_address": "0x2ebf3b5baddcba569d9af380b528aa4722dd53ba",
+            "block_timestamp": "2026-12-14T03:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "819",
+            "tx_from_address": "0xafd09783dae2208f8fa37376fb924c8d140302f6",
+            "block_timestamp": "2026-12-14T03:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "856",
+            "tx_from_address": "0x0fc84c60871328f13b2688317575708378f52d59",
+            "block_timestamp": "2026-12-14T03:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "893",
+            "tx_from_address": "0x6fb62c7309a9447b3e14fe442a3e9e2cab3f3122",
+            "block_timestamp": "2026-12-14T03:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "30",
+            "tx_from_address": "0xc1861648c4fa2a7db2252f36772465e6dc7e6356",
+            "block_timestamp": "2026-12-14T02:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "67",
+            "tx_from_address": "0xc0a065e89a69097c9b7c95a5d25b4d67b00f0093",
+            "block_timestamp": "2026-12-14T02:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "104",
+            "tx_from_address": "0x6e2d3f04aed7ac0e4e737e15e22b3689feb804bf",
+            "block_timestamp": "2026-12-14T02:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "141",
+            "tx_from_address": "0x077bff2b2ed1fdbd8cb71add1b45635ab6e69dd5",
+            "block_timestamp": "2026-12-14T02:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "178",
+            "tx_from_address": "0x4169888647e77c232deb08cca846e35632746ac6",
+            "block_timestamp": "2026-12-14T01:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "215",
+            "tx_from_address": "0x82f94ba4f9f171f55173f8baba5d5e0ee9b73185",
+            "block_timestamp": "2026-12-14T01:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "252",
+            "tx_from_address": "0x66ace56c7c690db532c99e0bbc4ee97a6305ddd6",
+            "block_timestamp": "2026-12-14T01:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "289",
+            "tx_from_address": "0x7c29ffa25c3d05cd78c6874769513110e541621b",
+            "block_timestamp": "2026-12-14T01:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "326",
+            "tx_from_address": "0xddf240899c3a98db65f012f9541f9646b4aa4a56",
+            "block_timestamp": "2026-12-14T00:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "363",
+            "tx_from_address": "0x27f9e749f0d88e4fdccaf7804c74d5484b0ce9af",
+            "block_timestamp": "2026-12-14T00:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "400",
+            "tx_from_address": "0xdaa7d63a8cb8ef438b7269a1ad0bd948ac52776e",
+            "block_timestamp": "2026-12-14T00:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "437",
+            "tx_from_address": "0xf21c553d9b95034362441187aa7e1fb172837434",
+            "block_timestamp": "2026-12-14T00:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "474",
+            "tx_from_address": "0xf3e175c14039658be12c120fe309fef10a25f961",
+            "block_timestamp": "2026-12-13T23:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "511",
+            "tx_from_address": "0x95b0d43fbcb39294cde2720b6a7c0ffb64895d15",
+            "block_timestamp": "2026-12-13T23:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "548",
+            "tx_from_address": "0xc5f489cfd0e0b7c6ada3591646ba96a08c3ea058",
+            "block_timestamp": "2026-12-13T23:15:00.000Z"
+          }
+        }
+      ]
+    },
+    "pool": "0xccacdcc000000000000000000000000000000000"
+  },
+  "0x0000000000000000000000000000000000000bad": {
+    "token": {
+      "data": {
+        "id": "base_0x0000000000000000000000000000000000000bad",
+        "type": "token",
+        "attributes": {
+          "address": "0x0000000000000000000000000000000000000bad",
+          "name": "Pump AI (sample)",
+          "symbol": "PUMPAI",
+          "decimals": 18,
+          "price_usd": "0.25",
+          "fdv_usd": "250000000",
+          "total_reserve_in_usd": "420000",
+          "volume_usd": {
+            "h24": "380000"
+          },
+          "market_cap_usd": null
+        }
+      },
+      "included": [
+        {
+          "id": "base_0xccccac0000000000000000000000000000000000",
+          "type": "pool",
+          "attributes": {
+            "address": "0xccccac0000000000000000000000000000000000",
+            "name": "PUMPAI / WETH",
+            "pool_created_at": "2026-11-04T09:00:00.000Z",
+            "base_token_price_usd": "0.25",
+            "base_token_price_native_currency": "0.000059999999999999995",
+            "quote_token_price_native_currency": "1.0",
+            "reserve_in_usd": "420000",
+            "price_change_percentage": {
+              "h1": "0.4",
+              "h24": "-12"
+            },
+            "transactions": {
+              "h24": {
+                "buys": 520,
+                "sells": 610,
+                "buyers": 312,
+                "sellers": 366
+              }
+            },
+            "volume_usd": {
+              "h24": "380000"
+            }
+          },
+          "relationships": {
+            "base_token": {
+              "data": {
+                "id": "base_0x0000000000000000000000000000000000000bad",
+                "type": "token"
+              }
+            },
+            "quote_token": {
+              "data": {
+                "id": "base_0x4200000000000000000000000000000000000006",
+                "type": "token"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "info": {
+      "data": {
+        "id": "base_0x0000000000000000000000000000000000000bad",
+        "type": "token",
+        "attributes": {
+          "address": "0x0000000000000000000000000000000000000bad",
+          "name": "Pump AI (sample)",
+          "symbol": "PUMPAI",
+          "gt_score": 61,
+          "holders": {
+            "count": 3900,
+            "distribution_percentage": {
+              "top_10": "41",
+              "11_20": "8.1",
+              "21_40": "6.3",
+              "rest": "44.6"
+            }
+          },
+          "mint_authority": "no",
+          "freeze_authority": "no",
+          "is_honeypot": "unknown"
+        }
+      }
+    },
+    "trades": {
+      "data": [
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "5",
+            "tx_from_address": "0x08b5780cd7b03061b5393f9b354e238d0e3f3218",
+            "block_timestamp": "2026-12-14T09:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "42",
+            "tx_from_address": "0xf681b57c4944bbd74367903c82bcdecc374326e1",
+            "block_timestamp": "2026-12-14T08:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "79",
+            "tx_from_address": "0x15338044a229c0bcdfc0f5a5f1b603e3f0e8ff7c",
+            "block_timestamp": "2026-12-14T08:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "116",
+            "tx_from_address": "0x4eca5eb15aaa6654bc9f7dbadd1bce453e4e4536",
+            "block_timestamp": "2026-12-14T08:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "153",
+            "tx_from_address": "0x16aec4e3031b94c2f9371a411fa2400ad5cce7f7",
+            "block_timestamp": "2026-12-14T08:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "190",
+            "tx_from_address": "0x504a1163d62d2bf1fb5f2023b11cc0b109c6f420",
+            "block_timestamp": "2026-12-14T07:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "227",
+            "tx_from_address": "0x742f86fc628b5e4470c89c2e38f1b9b9f424ae80",
+            "block_timestamp": "2026-12-14T07:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "264",
+            "tx_from_address": "0x380bc9c7f371f3b18c1137e4c8f63af8a28d24aa",
+            "block_timestamp": "2026-12-14T07:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "301",
+            "tx_from_address": "0x84091ac99739f382b06eaefeedaddb2f36996235",
+            "block_timestamp": "2026-12-14T07:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "338",
+            "tx_from_address": "0x4e9240f8a20eeb11a596fd1d766ad38ad7a95a93",
+            "block_timestamp": "2026-12-14T06:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "375",
+            "tx_from_address": "0x7ad19527dd3af48b3dad7d4d692dc72b21fc69f4",
+            "block_timestamp": "2026-12-14T06:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "412",
+            "tx_from_address": "0x2002ebe8e20e8c387e0e6f87ad431f881481e099",
+            "block_timestamp": "2026-12-14T06:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "449",
+            "tx_from_address": "0xa57d0f94548f9379e0fc57453f98685528b27d7a",
+            "block_timestamp": "2026-12-14T06:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "486",
+            "tx_from_address": "0x108b129c248b9561dea8f4f983d87d51a2e828eb",
+            "block_timestamp": "2026-12-14T05:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "523",
+            "tx_from_address": "0xf69b570d09dbe121d9debfe0520a81d5c0d1c10b",
+            "block_timestamp": "2026-12-14T05:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "560",
+            "tx_from_address": "0xfe5d4cc01a3953bdd95120732dfc4a74d456df4f",
+            "block_timestamp": "2026-12-14T05:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "597",
+            "tx_from_address": "0xc3b0257d98b641cd8546611a9cb6925fcfe547f2",
+            "block_timestamp": "2026-12-14T05:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "634",
+            "tx_from_address": "0xcc4b2df34179591eb02ffa5cb0be4b107db3db06",
+            "block_timestamp": "2026-12-14T04:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "671",
+            "tx_from_address": "0xa47a091563dba2d3ae3a8a191d3306d5f0e7437a",
+            "block_timestamp": "2026-12-14T04:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "708",
+            "tx_from_address": "0x64770de14535165033ca75fd74015a7de4ab729c",
+            "block_timestamp": "2026-12-14T04:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "745",
+            "tx_from_address": "0x29d73cae9b35acdce6f240a1c31540476b8e9d3d",
+            "block_timestamp": "2026-12-14T04:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "782",
+            "tx_from_address": "0xc619d3028fd1f41437fe7b04756c448c13349575",
+            "block_timestamp": "2026-12-14T03:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "819",
+            "tx_from_address": "0xc2aa11b3c065ed54b42b79772204f8bba63a9041",
+            "block_timestamp": "2026-12-14T03:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "856",
+            "tx_from_address": "0x1d47b125019b107e653edebee88e5dc4ae6b7d6e",
+            "block_timestamp": "2026-12-14T03:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "893",
+            "tx_from_address": "0x6d41bd119fa0067772819eb1f80b4b8ea7223945",
+            "block_timestamp": "2026-12-14T03:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "30",
+            "tx_from_address": "0x3f3f8478b3fa01158db18bf025aae1179df3e9b4",
+            "block_timestamp": "2026-12-14T02:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "67",
+            "tx_from_address": "0x1621edb8354e383c807d6ec8c9063a0ba3c08929",
+            "block_timestamp": "2026-12-14T02:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "104",
+            "tx_from_address": "0x637a1602451cca6d9ae1c0566cd0cd8379344b08",
+            "block_timestamp": "2026-12-14T02:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "141",
+            "tx_from_address": "0x628cbad0e18d6165832940455ade24d90c96d1d0",
+            "block_timestamp": "2026-12-14T02:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "178",
+            "tx_from_address": "0x875ece09f7db003960db0be372c80dc2fe276cc1",
+            "block_timestamp": "2026-12-14T01:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "215",
+            "tx_from_address": "0x08b5780cd7b03061b5393f9b354e238d0e3f3218",
+            "block_timestamp": "2026-12-14T01:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "252",
+            "tx_from_address": "0xf681b57c4944bbd74367903c82bcdecc374326e1",
+            "block_timestamp": "2026-12-14T01:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "289",
+            "tx_from_address": "0x15338044a229c0bcdfc0f5a5f1b603e3f0e8ff7c",
+            "block_timestamp": "2026-12-14T01:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "326",
+            "tx_from_address": "0x4eca5eb15aaa6654bc9f7dbadd1bce453e4e4536",
+            "block_timestamp": "2026-12-14T00:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "363",
+            "tx_from_address": "0x16aec4e3031b94c2f9371a411fa2400ad5cce7f7",
+            "block_timestamp": "2026-12-14T00:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "400",
+            "tx_from_address": "0x504a1163d62d2bf1fb5f2023b11cc0b109c6f420",
+            "block_timestamp": "2026-12-14T00:15:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "437",
+            "tx_from_address": "0x742f86fc628b5e4470c89c2e38f1b9b9f424ae80",
+            "block_timestamp": "2026-12-14T00:00:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "474",
+            "tx_from_address": "0x380bc9c7f371f3b18c1137e4c8f63af8a28d24aa",
+            "block_timestamp": "2026-12-13T23:45:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "buy",
+            "volume_in_usd": "511",
+            "tx_from_address": "0x84091ac99739f382b06eaefeedaddb2f36996235",
+            "block_timestamp": "2026-12-13T23:30:00.000Z"
+          }
+        },
+        {
+          "type": "trade",
+          "attributes": {
+            "kind": "sell",
+            "volume_in_usd": "548",
+            "tx_from_address": "0x4e9240f8a20eeb11a596fd1d766ad38ad7a95a93",
+            "block_timestamp": "2026-12-13T23:15:00.000Z"
+          }
+        }
+      ]
+    },
+    "pool": "0xccccac0000000000000000000000000000000000"
+  }
+}

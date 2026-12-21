@@ -1,0 +1,17 @@
+{
+  "schedule": "0 */10 * * * *",
+  "coingeckoPlan": "pro",
+  "chainSelectorName": "ethereum-testnet-sepolia",
+  "oracleAddress": "0xdf7c9981c56ade12019b02e71589472d2a2e3c3c",
+  "gasLimit": "4000000",
+  "tokens": [
+    {
+      "network": "base",
+      "address": "0x940181a94a35a4569e4529a3cdfb74e38fd98631"
+    },
+    {
+      "network": "base",
+      "address": "0x532f27101965dd16442e59d40670faf5ebb142e4"
+    }
+  ]
+}

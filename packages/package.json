@@ -1,0 +1,22 @@
+{
+  "name": "longtokit-packages",
+  "private": true,
+  "description": "npm packages of LongToKit: @longtokit/sdk, @longtokit/mcp, @longtokit/solana-agent-kit",
+  "workspaces": [
+    "sdk",
+    "mcp",
+    "solana-agent-kit"
+  ],
+  "scripts": {
+    "sync": "node sync.mjs",
+    "build": "npm run sync && npm run build -w @longtokit/sdk && npm run build -w @longtokit/mcp && npm run build -w @longtokit/solana-agent-kit",
+    "pack:dry": "npm run build && npm pack --dry-run -w @longtokit/sdk -w @longtokit/mcp -w @longtokit/solana-agent-kit",
+    "smoke": "node smoke.mjs",
+    "publish:all": "npm run build && npm publish --access public -w @longtokit/sdk && npm publish --access public -w @longtokit/mcp && npm publish --access public -w @longtokit/solana-agent-kit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3"
+  }
+}
