@@ -1,7 +1,7 @@
 /**
  * LongToKit client for agents: rug-risk checks for Base and Solana tokens, paid per call with x402.
  *
- *   const ltk = await createLongToKitClient({ api: "https://longtokit.xyz", solanaSecret: "<base58 64-byte key>" });
+ *   const ltk = await createLongToKitClient({ api: "https://api.longtokit.xyz", solanaSecret: "<base58 64-byte key>" });
  *   const v = await ltk.checkToken("solana", "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263");
  *   if (!v.safe) skip();
  *
@@ -47,7 +47,7 @@ export interface RadarRow {
   ageHours: number;
 }
 export interface LongToKitOptions {
-  /** LongToKit base URL, e.g. http://localhost:3000 for a local server (default env LONGTOKIT_API / LONGTAIL_API, else https://longtokit.xyz) */
+  /** LongToKit base URL, e.g. http://localhost:3000 for a local server (default env LONGTOKIT_API / LONGTAIL_API, else https://api.longtokit.xyz) */
   api?: string;
   /** base58 64-byte Solana keypair that pays USDC on Solana */
   solanaSecret?: string;
@@ -76,7 +76,7 @@ const TIER_PREFIX: Record<LongToKitTier, string> = { testnet: "/api", "base-main
 
 export async function createLongToKitClient(opts: LongToKitOptions = {}) {
   const env = typeof process !== "undefined" ? process.env : ({} as Record<string, string | undefined>);
-  const api = (opts.api ?? env.LONGTOKIT_API ?? env.LONGTAIL_API ?? "https://longtokit.xyz").replace(/\/$/, "");
+  const api = (opts.api ?? env.LONGTOKIT_API ?? env.LONGTAIL_API ?? "https://api.longtokit.xyz").replace(/\/$/, "");
   const max = opts.maxUsdcPerCall ?? Number(env.MAX_USDC_PER_CALL ?? "0.05");
   const solanaSecret = opts.solanaSecret ?? env.SOLANA_AGENT_PRIVATE_KEY;
   const evmKey = opts.evmPrivateKey ?? env.EVM_AGENT_PRIVATE_KEY;

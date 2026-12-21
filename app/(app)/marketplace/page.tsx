@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/components/i18n";
+import { urls } from "@/lib/hosts";
 import { useEffect, useState } from "react";
 import { useConfig, useConnect, useSwitchChain } from "wagmi";
 import { getAccount, getWalletClient } from "wagmi/actions";
@@ -63,7 +64,7 @@ export default function MarketplacePage() {
 
   useEffect(() => {
     fetch("/api/catalog").then((r) => r.json()).then(setCat);
-    setOrigin(window.location.origin);
+    setOrigin(urls().api || window.location.origin);
     const q = new URLSearchParams(window.location.search).get("tier") as TierId | null;
     if (q && TIER_IDS.includes(q)) setTab(q);
   }, []);

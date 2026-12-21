@@ -21,7 +21,9 @@ Reads each token's mint account onchain (mint/freeze authority and Token-2022 ex
 
 ## Links
 - Contact: use@longtokit.xyz · X: https://x.com/longtokit
-- Live app: https://longtokit.xyz
+- Website: https://longtokit.xyz
+- Live app: https://app.longtokit.xyz
+- API: https://api.longtokit.xyz
 - Repo: https://github.com/longtokit/longtokit
 - Video: `https://…`
 

@@ -10,7 +10,7 @@ npm i @longtokit/sdk
 import { createLongToKitClient } from "@longtokit/sdk";
 
 const ltk = await createLongToKitClient({
-  api: "https://longtokit.xyz",
+  api: "https://api.longtokit.xyz",
   solanaSecret: process.env.SOLANA_AGENT_PRIVATE_KEY, // optional: pays 0.01 USDC per check via x402
 });
 const v = await ltk.checkToken("solana", "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263");

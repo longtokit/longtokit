@@ -4,7 +4,7 @@
  * check Base and Solana tokens for rug risk with LongToKit before trading.
  *
  * Env:
- *   LONGTOKIT_API             LongToKit URL (default https://longtokit.xyz)
+ *   LONGTOKIT_API             LongToKit URL (default https://api.longtokit.xyz)
  *   SOLANA_AGENT_PRIVATE_KEY  base58 Solana keypair → pays USDC on Solana via x402 (optional)
  *   EVM_AGENT_PRIVATE_KEY     0x key → pays USDC on the server's EVM network via x402 (optional)
  *   MAX_USDC_PER_CALL         cap per payment (default 0.05)

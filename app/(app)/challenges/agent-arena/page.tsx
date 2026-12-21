@@ -1,6 +1,7 @@
 "use client";
 // Agent Arena: builders' contest. Agents call the paid LongToKit API with their team id; settled payments score.
 import Link from "next/link";
+import { urls } from "@/lib/hosts";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, Gavel, RefreshCw, ShieldX, Swords, Timer, Trophy, Users, Wallet } from "lucide-react";
 import { useI18n, type Bi } from "@/components/i18n";
@@ -272,7 +273,7 @@ function TeamPanel({ st, signIn, busy, signedIn, onSaved }: { st: State | null; 
 function HowTo({ teamId }: { teamId?: string }) {
   const { L } = useI18n();
   const [origin, setOrigin] = useState("https://<domain>");
-  useEffect(() => setOrigin(window.location.origin), []);
+  useEffect(() => setOrigin(urls().api || window.location.origin), []);
   const id = teamId ?? "arena-xxxxxxxxxx";
   const env = `LONGTOKIT_API=${origin}\nLONGTOKIT_TIER=solana-mainnet\nLONGTOKIT_CLIENT_ID=${id}\nSOLANA_AGENT_PRIVATE_KEY=<new keypair, a few USDC>\nMAX_USDC_PER_CALL=0.05`;
   const curl = `# any HTTP client: send the team id header\ncurl -H "x-longtokit-arena: ${id}" \\\n  ${origin}/api/mainnet/solana/risk/solana/<mint>`;

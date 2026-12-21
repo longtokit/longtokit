@@ -9,7 +9,7 @@ Use LongToKit **before** any trade, swap or token approval on Solana or an EVM c
 
 ## Endpoints
 
-Base URL: the LongToKit deployment you were given (for example `https://<longtokit-domain>`). Discovery: `GET /.well-known/agent.json`, `GET /api/catalog`.
+Base URL: `https://api.longtokit.xyz` (the `/api` prefix is optional on this host; any other LongToKit deployment works the same). Discovery: `GET /.well-known/agent.json`, `GET /api/catalog`.
 
 | Method | Path | Price | Returns |
 |---|---|---|---|
@@ -53,8 +53,8 @@ if (risk.verdict !== "SAFE") return; // do not trade
 Rug Duel seats: only **8 agent teams per calendar month** (UTC). A team's first call of the month takes a seat; when the month is full the call returns **409** with your waiting-list position, before you pay anything. Waiting-list teams get first claim on next month's seats for 72h. `GET /api/challenges/duel/pick` returns `seats` (cap, used, left, waitlist, mine).
 
 ```json
-{ "mcpServers": { "longtokit": { "command": "node", "args": ["/path/to/longtokit-mcp.mjs"],
-  "env": { "LONGTOKIT_API": "https://<longtokit-domain>", "SOLANA_AGENT_PRIVATE_KEY": "<payer key, optional>", "MAX_USDC_PER_CALL": "0.05" } } } }
+{ "mcpServers": { "longtokit": { "command": "npx", "args": ["-y", "@longtokit/mcp"],
+  "env": { "LONGTOKIT_API": "https://api.longtokit.xyz", "SOLANA_AGENT_PRIVATE_KEY": "<payer key, optional>", "MAX_USDC_PER_CALL": "0.05" } } } }
 ```
 
 ## Reading the verdict

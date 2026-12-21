@@ -6,7 +6,9 @@ Before an agent (or a person) buys a token that launched an hour ago, it asks Lo
 
 | | |
 |---|---|
-| **Live app** | https://longtokit.xyz |
+| **Website** | https://longtokit.xyz |
+| **Live app** | https://app.longtokit.xyz |
+| **API** | https://api.longtokit.xyz (agent docs: https://api.longtokit.xyz/skill.md) |
 | **Repo** | https://github.com/longtokit/longtokit |
 | **Demo video (3 min)** | `https://<youtube-or-loom>` ← replace before submitting |
 | **Track** | AI Agents (Long Tail hackathon, CoinGecko × Superteam) |
@@ -126,15 +128,15 @@ A fresh pool (< 72 h) with thin liquidity (< $50k) is never `SAFE`, whatever els
 ```bash
 # MCP (Claude Desktop / Claude Code / Cursor)
 npm run mcp:build
-claude mcp add longtokit -e LONGTOKIT_API=https://longtokit.xyz -- node mcp/dist/longtokit-mcp.mjs
+claude mcp add longtokit -e LONGTOKIT_API=https://api.longtokit.xyz -- node mcp/dist/longtokit-mcp.mjs
 # tools: check_token, check_tokens, rug_radar, safe_swap_quote, payment_info
 
 # Plain HTTP (free, rate-limited)
-curl https://longtokit.xyz/api/ui/analyze/solana/<mint>
+curl https://api.longtokit.xyz/api/ui/analyze/solana/<mint>
 
 # Paid x402 call in USDC on Solana devnet (payer needs test USDC from faucet.circle.com, no SOL)
 npm run sol:keygen
-LONGTAIL_API=https://longtokit.xyz npm run agent:sol -- <mint>
+LONGTAIL_API=https://api.longtokit.xyz npm run agent:sol -- <mint>
 ```
 
 Discovery: `/skill.md` (agent skill), `/.well-known/agent.json` (agent card), `/api/catalog` (services, prices, accepted payments). SDK: `sdk/longtokit-client.ts` (`checkToken`, `radar`, `safeSwapQuote`; pays automatically, capped by `MAX_USDC_PER_CALL`).
@@ -212,4 +214,6 @@ Data provided by [CoinGecko](https://www.coingecko.com/en/api).
 
 - Email: use@longtokit.xyz
 - X: [@longtokit](https://x.com/longtokit)
-- Live app: https://longtokit.xyz
+- Website: https://longtokit.xyz
+- App: https://app.longtokit.xyz
+- API: https://api.longtokit.xyz

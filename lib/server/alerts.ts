@@ -14,7 +14,7 @@ const RANK: Record<string, number> = { SAFE: 0, CAUTION: 1, BLOCK: 2 };
 const ICON = (v?: string) => (v === "BLOCK" ? "🔴" : v === "CAUTION" ? "🟠" : "🟢");
 
 export function siteUrl(fallback?: string) {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "") || fallback || "https://longtokit.xyz";
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "") || fallback || "https://app.longtokit.xyz";
 }
 
 export async function checkUser(u: UserRecord, site: string): Promise<CheckResult> {

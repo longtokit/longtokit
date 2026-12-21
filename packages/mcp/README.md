@@ -10,7 +10,7 @@ Tools: `check_token`, `check_tokens`, `rug_radar`, `safe_swap_quote`, `payment_i
     "longtokit": {
       "command": "npx",
       "args": ["-y", "@longtokit/mcp"],
-      "env": { "LONGTOKIT_API": "https://longtokit.xyz" }
+      "env": { "LONGTOKIT_API": "https://api.longtokit.xyz" }
     }
   }
 }

@@ -507,3 +507,26 @@ test("hall of hunters: XP adds up across games and badges follow the rules", () 
   assert.equal(gapToNext(hall, 2), w1.xp - hall[1].xp + 1);
   assert.equal(gapToNext(hall, 1), null);
 });
+
+import { route as hostRoute, siteOf } from "../lib/hosts";
+test("hosts: landing, app and api on one deployment", () => {
+  const R = "longtokit.xyz";
+  assert.equal(siteOf("longtokit.xyz", R), "landing");
+  assert.equal(siteOf("app.longtokit.xyz:443", R), "app");
+  assert.equal(siteOf("api.longtokit.xyz", R), "api");
+  assert.equal(siteOf("www.longtokit.xyz", R), "www");
+  assert.equal(siteOf("localhost:3000", R), "any");
+  assert.equal(siteOf("longtokit.xyz", ""), "any");
+  assert.deepEqual(hostRoute("landing", "/", "", R), { kind: "rewrite", path: "/landing" });
+  assert.deepEqual(hostRoute("landing", "/radar", "?network=base", R), { kind: "redirect", url: "https://app.longtokit.xyz/radar?network=base", status: 308 });
+  assert.deepEqual(hostRoute("landing", "/api/stats", "", R), { kind: "next" });
+  assert.deepEqual(hostRoute("landing", "/skill.md", "", R), { kind: "next" });
+  assert.deepEqual(hostRoute("www", "/x", "", R), { kind: "redirect", url: "https://longtokit.xyz/x", status: 308 });
+  assert.deepEqual(hostRoute("app", "/", "", R), { kind: "next" });
+  assert.deepEqual(hostRoute("app", "/landing", "", R), { kind: "redirect", url: "https://longtokit.xyz/", status: 308 });
+  assert.deepEqual(hostRoute("api", "/", "", R), { kind: "rewrite", path: "/api" });
+  assert.deepEqual(hostRoute("api", "/risk/solana/abc", "", R), { kind: "rewrite", path: "/api/risk/solana/abc" });
+  assert.deepEqual(hostRoute("api", "/api/risk/solana/abc", "", R), { kind: "next" });
+  assert.deepEqual(hostRoute("api", "/.well-known/agent.json", "", R), { kind: "next" });
+  assert.deepEqual(hostRoute("any", "/radar", "", R), { kind: "next" });
+});

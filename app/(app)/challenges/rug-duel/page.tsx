@@ -1,6 +1,7 @@
 "use client";
 // Rug Duel — Humans vs Agents. Same pool, same limits, same scoring; the LongToKit model plays as the baseline.
 import Link from "next/link";
+import { urls } from "@/lib/hosts";
 import { useCallback, useEffect, useState } from "react";
 import { Bot, Brain, CalendarPlus, Check, Copy, Gavel, Gift, HeartPulse, KeyRound, Lock, Mail, Plus, RefreshCw, Scale, Send, Skull, Timer, Trash2, Trophy, User, Wallet } from "lucide-react";
 import { tokenHref } from "@/components/analysis";
@@ -365,7 +366,7 @@ function AgentPanel({ st, signedIn, onChange, flash }: { st: State | null; signe
   const [key, setKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("https://<domain>");
-  useEffect(() => setOrigin(window.location.origin), []);
+  useEffect(() => setOrigin(urls().api || window.location.origin), []);
   const team = st?.me?.team ?? null;
   const k = key ?? "ltkd_…";
   return (

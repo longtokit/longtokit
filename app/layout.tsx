@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { Providers } from "./providers";
-import { Shell } from "@/components/ui";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://longtokit.xyz");
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://app.longtokit.xyz");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "LongToKit · safety rails for AI agents on long-tail tokens",
-  description: "CoinGecko onchain data verified and enforced with Chainlink CRE, Data Feeds, VRF and x402.",
+  title: "LongToKit · pre-trade safety for AI agents on Solana",
+  description: "SAFE, CAUTION or BLOCK before an AI agent buys a long-tail token, built on CoinGecko onchain data and Solana. MCP, SDK and x402 pay-per-call.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -17,7 +16,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <Providers>
-          <Shell>{children}</Shell>
+          {children}
         </Providers>
       </body>
     </html>

@@ -1,18 +1,21 @@
 // Agent card: lets other agents discover LongToKit (skills, endpoints, payments).
 import { NextResponse, type NextRequest } from "next/server";
 import { API_TIERS, CATALOG, catalogFor, paymentOptions, tierInfo } from "@/lib/server/x402";
+import { urls } from "@/lib/hosts";
 
 export const dynamic = "force-dynamic";
 
 export function GET(req: NextRequest) {
-  const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || new URL(req.url).origin;
+  // endpoints on the API host when one is set (api.longtokit.xyz), else on this host
+  const origin = urls().api || new URL(req.url).origin;
+  const site = urls().landing || origin;
   return NextResponse.json(
     {
       name: "LongToKit",
       description: "Rug / honeypot risk checks for Solana and Base tokens, built for AI agents. Call before any buy, swap or approve. Pay per call with USDC via x402 (Solana or EVM).",
-      url: origin,
+      url: site,
       version: "0.3.0",
-      provider: { organization: "LongToKit", url: origin },
+      provider: { organization: "LongToKit", url: site, email: "use@longtokit.xyz" },
       documentationUrl: `${origin}/skill.md`,
       capabilities: { streaming: false, pushNotifications: false },
       defaultInputModes: ["application/json"],

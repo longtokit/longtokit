@@ -7,7 +7,7 @@
  *
  *   const agent = new SolanaAgentKit(wallet, RPC_URL, {})
  *     .use(TokenPlugin)
- *     .use(createLongToKitPlugin({ api: "https://longtokit.xyz", solanaSecret: process.env.SOLANA_AGENT_PRIVATE_KEY }));
+ *     .use(createLongToKitPlugin({ api: "https://api.longtokit.xyz", solanaSecret: process.env.SOLANA_AGENT_PRIVATE_KEY }));
  *
  *   await agent.methods.longtokitAssertSafe(mint);   // throws unless SAFE
  *   // … then swap with the token plugin
