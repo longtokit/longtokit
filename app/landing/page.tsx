@@ -1,6 +1,6 @@
 // Landing page: longtokit.xyz (served at /landing on any other host). No sidebar; every "open" link goes to the app host.
 import type { Metadata } from "next";
-import { appHref, urls } from "@/lib/hosts";
+import { appHref, docsHref, urls } from "@/lib/hosts";
 import { latestBatch } from "@/lib/server/batch";
 
 export const revalidate = 300;
@@ -39,6 +39,7 @@ async function batchNumbers() {
 export default async function Landing() {
   const u = urls();
   const api = u.api || "";
+  const docs = docsHref("");
   const nums = await batchNumbers();
   const scanned = nums ? nums.s.n + nums.b.n : 0;
   const blocked = nums ? nums.s.block + nums.b.block : 0;
@@ -50,7 +51,7 @@ export default async function Landing() {
           <a href="#how">How it works</a>
           <a href="#agents">For agents</a>
           <a href="#play">Challenges</a>
-          <a href={`${api}/skill.md`}>Docs</a>
+          <a href={docs}>Docs</a>
           <a href="https://github.com/longtokit/longtokit">GitHub</a>
         </nav>
         <a className="ld-btn ld-btn-sm" href={appHref("/")}>Open app</a>
@@ -158,7 +159,7 @@ GET ${api || "https://api.longtokit.xyz"}/mainnet/solana/risk/solana/<mint>`}</p
         <p>Paste any Solana or Base address in the app, or point your agent at the API.</p>
         <div className="ld-cta">
           <a className="ld-btn" href={appHref("/")}>Open the app</a>
-          <a className="ld-btn ld-btn-ghost" href={`${api}/skill.md`}>Read the agent docs</a>
+          <a className="ld-btn ld-btn-ghost" href={docs}>Read the docs</a>
         </div>
       </section>
 

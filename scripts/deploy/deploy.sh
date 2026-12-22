@@ -93,9 +93,9 @@ step_env() {
   say "Environment variables (production)"
   # the app's own settings, read from .env.local / .env without printing them (wallet keys are never sent)
   bash scripts/vercel-env.sh "$APP"
-  # the three domains
+  # the four hosts
   local k v
-  for kv in "NEXT_PUBLIC_ROOT_DOMAIN=$ROOT" "NEXT_PUBLIC_SITE_URL=$APP" "NEXT_PUBLIC_API_URL=$API" "NEXT_PUBLIC_LANDING_URL=$SITE"; do
+  for kv in "NEXT_PUBLIC_ROOT_DOMAIN=$ROOT" "NEXT_PUBLIC_SITE_URL=$APP" "NEXT_PUBLIC_API_URL=$API" "NEXT_PUBLIC_LANDING_URL=$SITE" "NEXT_PUBLIC_DOCS_URL=https://docs.$ROOT"; do
     k="${kv%%=*}"; v="${kv#*=}"
     vc env rm "$k" production -y >/dev/null 2>&1 || true
     printf '%s' "$v" | vc env add "$k" production >/dev/null && echo "set   $k=$v"
@@ -105,7 +105,7 @@ step_env() {
 step_domains() {
   say "Domains on project $PROJECT"
   local d
-  for d in "$ROOT" "www.$ROOT" "app.$ROOT" "api.$ROOT"; do
+  for d in "$ROOT" "www.$ROOT" "app.$ROOT" "api.$ROOT" "docs.$ROOT"; do
     if vc domains add "$d" "$PROJECT" >/dev/null 2>&1; then ok "added $d"; else warn "$d: not added (already on this project, or still attached to another Vercel account: remove it there first)"; fi
   done
   cat <<EOF
@@ -115,6 +115,7 @@ DNS records to set where you bought $ROOT (Vercel shows the exact values under P
   CNAME  www   cname.vercel-dns.com
   CNAME  app   cname.vercel-dns.com
   CNAME  api   cname.vercel-dns.com
+  CNAME  docs  cname.vercel-dns.com
 If Vercel asks for a TXT record (_vercel) to prove the domain is yours, add it too.
 EOF
 }
@@ -145,7 +146,9 @@ step_verify() {
   check "$API/" 200 "API index"
   check "$API/radar/batch?network=solana" 200 "Rug Radar batch"
   check "$API/.well-known/agent.json" 200 "agent card"
-  check "$API/skill.md" 200 "agent docs"
+  check "$API/skill.md" 200 "agent skill file"
+  check "https://docs.$ROOT/" 200 "docs"
+  check "https://docs.$ROOT/agent-arena" 200 "docs page"
   [ "$fail" = 0 ] || warn "some checks failed: DNS can take a few minutes; run  bash $HERE/deploy.sh verify  again"
 }
 

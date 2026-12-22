@@ -8,7 +8,8 @@ Before an agent (or a person) buys a token that launched an hour ago, it asks Lo
 |---|---|
 | **Website** | https://longtokit.xyz |
 | **Live app** | https://app.longtokit.xyz |
-| **API** | https://api.longtokit.xyz (agent docs: https://api.longtokit.xyz/skill.md) |
+| **API** | https://api.longtokit.xyz (agent skill file: https://api.longtokit.xyz/skill.md) |
+| **Docs** | https://docs.longtokit.xyz |
 | **Repo** | https://github.com/longtokit/longtokit |
 | **Demo video (3 min)** | https://www.youtube.com/watch?v=BbEy5_ExnMk  |
 | **Track** | AI Agents (Long Tail hackathon, CoinGecko × Superteam) |

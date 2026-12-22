@@ -12,7 +12,9 @@
     "build": "npm run sync && npm run build -w @longtokit/sdk && npm run build -w @longtokit/mcp && npm run build -w @longtokit/solana-agent-kit",
     "pack:dry": "npm run build && npm pack --dry-run -w @longtokit/sdk -w @longtokit/mcp -w @longtokit/solana-agent-kit",
     "smoke": "node smoke.mjs",
-    "publish:all": "npm run build && npm publish --access public -w @longtokit/sdk && npm publish --access public -w @longtokit/mcp && npm publish --access public -w @longtokit/solana-agent-kit"
+    "publish:all": "npm run build && npm publish --access public -w @longtokit/sdk && npm publish --access public -w @longtokit/mcp && npm publish --access public -w @longtokit/solana-agent-kit",
+    "publish:github": "npm run build && for w in @longtokit/sdk @longtokit/mcp @longtokit/solana-agent-kit; do npm publish -w $w --registry=https://npm.pkg.github.com || exit 1; done",
+    "versions": "for n in sdk mcp solana-agent-kit; do echo \"@longtokit/$n  npmjs: $(npm view @longtokit/$n version 2>/dev/null || echo -)  local: $(node -p \"require('./$n/package.json').version\")\"; done"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

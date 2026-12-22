@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.1 · 22 Dec 2026
+
+**Docs at docs.longtokit.xyz**
+- A docs site for the whole project: 28 pages in 5 groups (Getting started, The app, Agents, Challenges, Reference), dark GitBook-style layout, ⌘K search, "On this page", copy buttons, previous / next links.
+- Pages are Markdown files in `content/docs/`; `scripts/docs-build.mjs` bundles them before `dev` and `build`.
+- Host routing: `docs.<root>` serves the pages; `/docs/...` on the other hosts redirects there (`lib/hosts.ts`).
+- The landing page's "Docs" and "Read the docs" links point to the docs instead of `skill.md` (still served for agents).
+- `scripts/deploy/deploy.sh` adds the `docs` domain, sets `NEXT_PUBLIC_DOCS_URL` and checks the docs in `verify`.
+- `packages/`: `npm run versions` and `npm run publish:github` (GitHub Packages).
+- 34 tests.
+
 ## v0.4.0 · 22 Dec 2026
 
 **Agent Arena**

@@ -1,4 +1,4 @@
-// Host routing: longtokit.xyz (landing) · app.longtokit.xyz (app) · api.longtokit.xyz (API). Rules: lib/hosts.ts.
+// Host routing: longtokit.xyz (landing) · app.longtokit.xyz (app) · api.longtokit.xyz (API) · docs.longtokit.xyz (docs). Rules: lib/hosts.ts.
 // Without NEXT_PUBLIC_ROOT_DOMAIN (local dev, previews) nothing changes.
 import { NextResponse, type NextRequest } from "next/server";
 import { rootDomain, route, siteOf } from "@/lib/hosts";

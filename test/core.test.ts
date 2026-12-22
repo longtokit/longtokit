@@ -530,3 +530,39 @@ test("hosts: landing, app and api on one deployment", () => {
   assert.deepEqual(hostRoute("api", "/.well-known/agent.json", "", R), { kind: "next" });
   assert.deepEqual(hostRoute("any", "/radar", "", R), { kind: "next" });
 });
+
+test("hosts: docs.longtokit.xyz serves the pages under /docs", () => {
+  const R = "longtokit.xyz";
+  assert.equal(siteOf("docs.longtokit.xyz", R), "docs");
+  assert.deepEqual(hostRoute("docs", "/", "", R), { kind: "rewrite", path: "/docs" });
+  assert.deepEqual(hostRoute("docs", "/agent-arena", "", R), { kind: "rewrite", path: "/docs/agent-arena" });
+  assert.deepEqual(hostRoute("docs", "/docs/mcp", "?x=1", R), { kind: "redirect", url: "https://docs.longtokit.xyz/mcp?x=1", status: 308 });
+  assert.deepEqual(hostRoute("docs", "/_next/static/chunk.js", "", R), { kind: "next" });
+  assert.deepEqual(hostRoute("docs", "/docs-assets/hero.svg", "", R), { kind: "next" });
+  assert.deepEqual(hostRoute("docs", "/api/catalog", "", R), { kind: "redirect", url: "https://api.longtokit.xyz/api/catalog", status: 308 });
+  assert.deepEqual(hostRoute("app", "/docs/sdk", "", R), { kind: "redirect", url: "https://docs.longtokit.xyz/sdk", status: 308 });
+  assert.deepEqual(hostRoute("landing", "/docs", "", R), { kind: "redirect", url: "https://docs.longtokit.xyz/", status: 308 });
+});
+
+import { renderMarkdown } from "../lib/docs/markdown";
+import { DOC_PAGES } from "../lib/docs/content.generated";
+import { DOCS_FLAT, fileOf } from "../lib/docs/nav";
+test("docs: every page renders, and every doc: link points at a page that exists", () => {
+  const slugs = new Set(DOCS_FLAT.map((d) => d.slug));
+  for (const d of DOCS_FLAT) assert.ok(DOC_PAGES[fileOf(d.slug)], `missing content/docs/${fileOf(d.slug)}.md`);
+  for (const [name, p] of Object.entries(DOC_PAGES)) {
+    const bad: string[] = [];
+    const { html } = renderMarkdown(p.body, (href) => {
+      if (href.startsWith("doc:")) {
+        const s = href.slice(4).split("#")[0];
+        if (!slugs.has(s === "welcome" ? "" : s)) bad.push(href);
+      }
+      return { href, external: false };
+    });
+    assert.deepEqual(bad, [], `${name}.md links to a page that does not exist`);
+    assert.ok(html.length > 200, `${name}.md renders`);
+  }
+  const { html, toc } = renderMarkdown("## A `b` c\n\n| x | y |\n|---|---|\n| 1 | **2** |\n\n> [!TIP]\n> hi\n\n- one\n- two", (h) => ({ href: h, external: false }));
+  assert.equal(toc[0].id, "a-b-c");
+  assert.ok(html.includes("<table>") && html.includes("<strong>2</strong>") && html.includes("dk-callout-tip") && html.includes("<li>two</li>"));
+});
