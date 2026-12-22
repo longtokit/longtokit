@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/components/i18n";
+import { readJson } from "@/lib/read-json";
 import { urls } from "@/lib/hosts";
 import { useEffect, useState } from "react";
 import { useConfig, useConnect, useSwitchChain } from "wagmi";
@@ -150,7 +151,7 @@ export default function MarketplacePage() {
       }
       const r = await f(urlFor(s));
       const settle = decode(r.headers.get("PAYMENT-RESPONSE") ?? r.headers.get("X-PAYMENT-RESPONSE"));
-      const body = await r.json();
+      const body = await readJson<any>(r);
       if (!r.ok) throw new Error(body.error ?? `HTTP ${r.status}`);
       log({ msg: canWalletPay ? `Paid ${s.price} and got the answer` : "Answer received" });
       if (settle?.transaction) log({ msg: `USDC settled on ${chainInfo.name}: ${txUrl(payNetwork, settle.transaction)}` });

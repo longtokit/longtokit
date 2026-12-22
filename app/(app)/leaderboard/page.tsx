@@ -1,6 +1,7 @@
 "use client";
 // Hall of Hunters: one weekly leaderboard across every challenge. Podium, faction war, badges, your rank, share.
 import Link from "next/link";
+import { readJson } from "@/lib/read-json";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Bot, Brain, Crosshair, Crown, Medal, RefreshCw, Scale, Share2, Swords, Timer, Trophy, User } from "lucide-react";
 import { useI18n, type Bi } from "@/components/i18n";
@@ -75,7 +76,7 @@ export default function LeaderboardPage() {
     setLoading(true);
     try {
       const r = await fetch("/api/leaderboard", { cache: "no-store" });
-      const j = await r.json();
+      const j = await readJson<any>(r);
       if (!r.ok) throw new Error(j.error ?? r.statusText);
       setD(j);
       setErr(null);

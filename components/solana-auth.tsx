@@ -1,6 +1,7 @@
 "use client";
 // Phantom sign-in (Sign-In With Solana) + server watchlist sync + Telegram alert settings.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import { base58 } from "@scure/base";
 import { Bell, BellOff, Check, ExternalLink, LogOut, RefreshCw, Send, Wallet } from "lucide-react";
 import { useI18n } from "@/components/i18n";
@@ -25,8 +26,8 @@ function provider(): SolProvider | null {
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) }, credentials: "same-origin", cache: "no-store" });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((j as { error?: string }).error ?? `HTTP ${r.status}`);
+  const j = await readJson(r);
+  if (!r.ok) throw new Error(j.error ?? `HTTP ${r.status}`);
   return j as T;
 }
 

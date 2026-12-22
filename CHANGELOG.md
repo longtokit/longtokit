@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.4.0 · 22 Dec 2026
+
+**Agent Arena**
+- Registration in the right order: fork `longtokit/agent-arena-mono-repo` and open a pull request first, then register with that link, then add the team id to the README.
+- Every field of the team form has a hint; Built with names the package to use (MCP, Solana Agent Kit, SDK…).
+- Demo video: optional, with a 3-step guide; add it later and update it weekly.
+- 3-minute video guide embedded on the Arena page.
+
+**App and landing**
+- The logo links to https://longtokit.xyz.
+- Footer links: NpmJS ~longtokit, Follow X, Agent Arena Mono Repo.
+- Landing page: intro video under "Check a token now".
+- Rug Hunter: no more "Unexpected token" error when the server is slow (`lib/read-json.ts`, a 12 s time box, the batch built in the background).
+
+**Deploy and packages**
+- `scripts/deploy/`: deploy to any Vercel account by script (`deploy.sh check|link|env|domains|deploy|verify|all`).
+- npm packages at 0.4.0.
+
 ## v0.3.0 · 21 Dec 2026
 
 **Three domains, one deployment**

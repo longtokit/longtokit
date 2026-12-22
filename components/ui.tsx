@@ -80,6 +80,9 @@ export const NAV: { href: string; key?: TKey; label?: Bi }[] = NAV_GROUPS.flatMa
   g.href ? [{ href: g.href, label: g.label }] : (g.items ?? []).map((i) => ({ href: i.href, key: i.key, label: i.label })),
 );
 
+/** The logo links to the landing page. */
+export const LANDING_URL = "https://longtokit.xyz";
+
 export function Logo({ compact }: { compact?: boolean }) {
   return (
     <span className="logo">
@@ -230,7 +233,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="app">
       <aside className={`side${drawer ? " open" : ""}`}>
         <div className="side-head">
-          <Link href="/"><Logo /></Link>
+          <a href={LANDING_URL} title="longtokit.xyz"><Logo /></a>
           <button className="side-close" onClick={() => setDrawer(false)} aria-label="Close menu"><X size={18} /></button>
         </div>
         <Sidebar onNavigate={() => setDrawer(false)} />
@@ -240,7 +243,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="app-main">
         <header className="topbar">
           <button className="topbar-menu" onClick={() => setDrawer(true)} aria-label="Open menu"><Menu size={20} /></button>
-          <Link href="/" className="topbar-logo"><Logo /></Link>
+          <a href={LANDING_URL} className="topbar-logo" title="longtokit.xyz"><Logo /></a>
           <div className="topbar-spacer" />
           <button className="searchbtn" onClick={() => setCmdk(true)} aria-label="Search">
             <Search size={15} />
@@ -256,10 +259,9 @@ export function Shell({ children }: { children: ReactNode }) {
         <footer className="foot">
           <span>© 2026 LongToKit · {t("footer.data")} <a href="https://www.coingecko.com" target="_blank" rel="noreferrer">CoinGecko</a></span>
           <span className="foot-links">
-            <a href="https://docs.chain.link/cre" target="_blank" rel="noreferrer">Chainlink CRE</a>
-            <a href="https://docs.chain.link/resources/chainlink-for-agents" target="_blank" rel="noreferrer">Chainlink for Agents</a>
-            <a href="https://docs.coingecko.com" target="_blank" rel="noreferrer">CoinGecko API</a>
-            <a href="https://sepolia.etherscan.io" target="_blank" rel="noreferrer">Sepolia</a>
+            <a href="https://www.npmjs.com/~longtokit" target="_blank" rel="noreferrer">NpmJS ~longtokit</a>
+            <a href="https://x.com/longtokit" target="_blank" rel="noreferrer">Follow X</a>
+            <a href="https://github.com/longtokit/agent-arena-mono-repo/" target="_blank" rel="noreferrer">Agent Arena Mono Repo</a>
           </span>
         </footer>
       </div>

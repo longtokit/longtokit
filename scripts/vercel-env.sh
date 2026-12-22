@@ -10,6 +10,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 SITE="${1:-}"
 
+# Vercel CLI for the account in scripts/deploy/.env.deploy (VERCEL_TOKEN / VERCEL_SCOPE), else the signed-in account
+vc() {
+  local a=()
+  [ -n "${VERCEL_TOKEN:-}" ] && a+=(--token "$VERCEL_TOKEN")
+  [ -n "${VERCEL_SCOPE:-}" ] && a+=(--scope "$VERCEL_SCOPE")
+  npx --yes vercel "$@" ${a[@]+"${a[@]}"}
+}
+
 # value from .env.local first, then .env (comments and quotes stripped)
 get() {
   local v=""
@@ -23,8 +31,8 @@ get() {
 push() {
   local name="$1" value="$2"
   [ -z "$value" ] && { echo "skip  $name (empty)"; return; }
-  npx --yes vercel env rm "$name" production -y >/dev/null 2>&1 || true
-  printf '%s' "$value" | npx --yes vercel env add "$name" production >/dev/null && echo "set   $name"
+  vc env rm "$name" production -y >/dev/null 2>&1 || true
+  printf '%s' "$value" | vc env add "$name" production >/dev/null && echo "set   $name"
 }
 # generate a secret once and keep it in .env.local (needed again later: cron calls, Telegram webhook)
 secret() {
@@ -38,7 +46,7 @@ secret() {
   printf '%s' "$v"
 }
 
-npx --yes vercel whoami >/dev/null 2>&1 || { echo "Not logged in: run  npx vercel login  first."; exit 1; }
+vc whoami >/dev/null 2>&1 || { echo "Not logged in: run  npx vercel login  first."; exit 1; }
 [ -f .vercel/project.json ] || { echo "Project not linked: run  npx vercel link  first."; exit 1; }
 
 echo "== data + chain"
@@ -72,10 +80,17 @@ push TELEGRAM_BOT_TOKEN "$(get TELEGRAM_BOT_TOKEN)"
 [ -n "$(get TELEGRAM_BOT_TOKEN)" ] && push TELEGRAM_WEBHOOK_SECRET "$(secret TELEGRAM_WEBHOOK_SECRET)"
 [ -n "$SITE" ] && push NEXT_PUBLIC_SITE_URL "${SITE%/}"
 
+echo "== challenges, radar batches, email"
+for k in ARENA_SEASON ARENA_START ARENA_END ARENA_JUDGES CHALLENGE_JUDGES RUG_HUNTER_MIN_LIQ_USD DUEL_AGENT_SEATS RADAR_BATCH_HOURS RADAR_BATCH_SIZE RADAR_BATCH_NETWORKS RESEND_API_KEY EMAIL_FROM; do
+  [ -n "$(get "$k")" ] && push "$k" "$(get "$k")"
+done
+
 echo "== storage"
+# Redis already in .env (KV_REST_API_URL / KV_REST_API_TOKEN from Upstash or the Vercel integration)
+for k in KV_REST_API_URL KV_REST_API_TOKEN; do [ -n "$(get "$k")" ] && push "$k" "$(get "$k")"; done
 # Redis created directly on upstash.com (not via the Vercel integration): push its REST URL/token if they are in .env.local
 for k in UPSTASH_REDIS_REST_URL UPSTASH_REDIS_REST_TOKEN; do [ -n "$(get "$k")" ] && push "$k" "$(get "$k")"; done
-if npx --yes vercel env ls production 2>/dev/null | grep -qE "KV_REST_API_URL|UPSTASH_REDIS_REST_URL"; then
+if vc env ls production 2>/dev/null | grep -qE "KV_REST_API_URL|UPSTASH_REDIS_REST_URL"; then
   echo "ok    Redis REST URL present (Upstash)"
 else
   echo "todo  No Redis yet: Vercel dashboard → project → Storage → Upstash for Redis → Connect (free tier)."

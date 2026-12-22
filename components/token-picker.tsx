@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { readJson } from "@/lib/read-json";
 import { useI18n } from "./i18n";
 import { parseTokenRef } from "@/core/networks";
 
@@ -115,7 +116,7 @@ export function TokenPicker({ value, onChange, label, network = "base" }: { valu
 
 export async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init);
-  const j = await r.json().catch(() => ({}));
+  const j = await readJson<any>(r);
   if (!r.ok) throw new Error(j.error ?? `HTTP ${r.status}`);
   return j as T;
 }

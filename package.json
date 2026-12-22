@@ -1,6 +1,6 @@
 {
   "name": "longtokit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Long-tail token toolkit for AI agents: CoinGecko onchain data + Chainlink CRE, Data Feeds, VRF and x402. Next.js UI.",

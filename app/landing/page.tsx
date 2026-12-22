@@ -162,6 +162,20 @@ GET ${api || "https://api.longtokit.xyz"}/mainnet/solana/risk/solana/<mint>`}</p
         </div>
       </section>
 
+      <section className="ld-video">
+        <div className="ld-video-frame">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/BbEy5_ExnMk?rel=0"
+            title="LongToKit: introduction video"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        </div>
+        <p><a className="ld-link" href="https://www.youtube.com/watch?v=BbEy5_ExnMk" target="_blank" rel="noreferrer">Watch on YouTube</a></p>
+      </section>
+
       <footer className="ld-foot">
         <div className="ld-brand">{LOGO}<span>LongTo<b>Kit</b></span></div>
         <div className="ld-foot-links">

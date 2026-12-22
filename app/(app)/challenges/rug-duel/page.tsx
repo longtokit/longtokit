@@ -1,6 +1,7 @@
 "use client";
 // Rug Duel — Humans vs Agents. Same pool, same limits, same scoring; the LongToKit model plays as the baseline.
 import Link from "next/link";
+import { readJson } from "@/lib/read-json";
 import { urls } from "@/lib/hosts";
 import { useCallback, useEffect, useState } from "react";
 import { Bot, Brain, CalendarPlus, Check, Copy, Gavel, Gift, HeartPulse, KeyRound, Lock, Mail, Plus, RefreshCw, Scale, Send, Skull, Timer, Trash2, Trophy, User, Wallet } from "lucide-react";
@@ -78,7 +79,7 @@ export default function RugDuelPage() {
     if (week) q.set("week", week);
     fetch(`/api/challenges/duel?${q}`, { credentials: "same-origin", cache: "no-store" })
       .then(async (r) => {
-        const j = await r.json();
+        const j = await readJson<any>(r);
         if (!r.ok) throw new Error(j.error ?? `HTTP ${r.status}`);
         setSt(j as State);
         setErr("");

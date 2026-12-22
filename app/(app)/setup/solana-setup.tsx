@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { readJson } from "@/lib/read-json";
 import { RefreshCw } from "lucide-react";
 import { Badge, Page, PageHead } from "@/components/ui";
 import { useI18n } from "@/components/i18n";
@@ -42,7 +43,7 @@ export function SolanaSetup({ tabs }: { tabs: ReactNode }) {
     setErr("");
     try {
       const res = await fetch(`/api/setup/solana${fresh ? "?fresh=1" : ""}`, { cache: "no-store" });
-      const j = await res.json();
+      const j = await readJson<any>(res);
       if (!res.ok) throw new Error(j.error ?? `HTTP ${res.status}`);
       setR(j);
     } catch (e) {

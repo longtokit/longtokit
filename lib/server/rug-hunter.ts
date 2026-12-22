@@ -48,7 +48,11 @@ export async function pool(): Promise<PoolToken[]> {
   }
   if (!(await get<number>("rh:scan"))) {
     await set("rh:scan", Date.now(), 30 * 60);
-    const scans = await Promise.allSettled(["solana", "base"].map((n) => radar(n)));
+    // never hold the page for long: a cold serverless start with an empty store would otherwise scan until the platform times out
+    const scans = await Promise.race([
+      Promise.allSettled(["solana", "base"].map((n) => radar(n))),
+      new Promise<PromiseSettledResult<Awaited<ReturnType<typeof radar>>>[]>((ok) => setTimeout(() => ok([]), 12_000)),
+    ]);
     for (const s of scans) if (s.status === "fulfilled" && s.value.rows.length) await recordRadar(s.value.rows).catch(() => undefined);
   }
   const now = Date.now();

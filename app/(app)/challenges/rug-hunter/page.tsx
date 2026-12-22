@@ -1,6 +1,7 @@
 "use client";
 // Rug Hunter Weekly: call RUG or LIVE on tokens LongToKit saw in the last 24h; the 7-day check scores you.
 import Link from "next/link";
+import { readJson } from "@/lib/read-json";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Crosshair, HeartPulse, Info, Lock, RefreshCw, Skull, Timer, Trophy, Wallet, X } from "lucide-react";
 import { tokenHref } from "@/components/analysis";
@@ -48,7 +49,7 @@ export default function RugHunterPage() {
     setLoading(true);
     fetch(`/api/challenges/rug-hunter${week ? `?week=${week}` : ""}`, { credentials: "same-origin", cache: "no-store" })
       .then(async (r) => {
-        const j = await r.json();
+        const j = await readJson<any>(r);
         if (!r.ok) throw new Error(j.error ?? `HTTP ${r.status}`);
         setSt(j as State);
         setErr("");
@@ -66,7 +67,7 @@ export default function RugHunterPage() {
     setBusy(`${t.address}|${call}`);
     try {
       const r = await fetch("/api/challenges/rug-hunter", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ network: t.network, address: t.address, call }) });
-      const j = await r.json();
+      const j = await readJson<any>(r);
       if (!r.ok) throw new Error(j.error ?? `HTTP ${r.status}`);
       setToast(L({ en: `Locked: ${t.symbol} → ${call}. Scored ~7 days after first sighting.`, vi: `Đã chốt: ${t.symbol} → ${call}. Có kết quả khoảng 7 ngày sau lần ghi nhận đầu.` }));
       setTimeout(() => setToast(null), 4000);

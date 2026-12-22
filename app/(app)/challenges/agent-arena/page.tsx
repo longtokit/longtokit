@@ -1,6 +1,7 @@
 "use client";
 // Agent Arena: builders' contest. Agents call the paid LongToKit API with their team id; settled payments score.
 import Link from "next/link";
+import { readJson } from "@/lib/read-json";
 import { urls } from "@/lib/hosts";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, Gavel, RefreshCw, ShieldX, Swords, Timer, Trophy, Users, Wallet } from "lucide-react";
@@ -22,6 +23,25 @@ type State = {
 };
 
 const FW_LABEL: Record<string, string> = { mcp: "MCP", "solana-agent-kit": "Solana Agent Kit", sdk: "SDK", eliza: "Eliza", goat: "GOAT", other: "Other" };
+const MONO_REPO = "https://github.com/longtokit/agent-arena-mono-repo";
+const GUIDE_VIDEO = "GAjRjC7GvaA";
+const FW_OPTION: Record<string, string> = {
+  mcp: "MCP (Claude Desktop / Cursor use @longtokit/mcp)",
+  "solana-agent-kit": "Solana Agent Kit (plugin @longtokit/solana-agent-kit)",
+  sdk: "SDK (TypeScript @longtokit/sdk)",
+  eliza: "Eliza (ElizaOS agent)",
+  goat: "GOAT (GOAT SDK agent)",
+  other: "Other (plain HTTP + x402)",
+};
+const FW_HINT: Record<string, { en: string; vi: string }> = {
+  mcp: { en: "Add to your MCP config: npx -y @longtokit/mcp, with LONGTOKIT_CLIENT_ID set to your team id.", vi: "Thêm vào cấu hình MCP: npx -y @longtokit/mcp, đặt LONGTOKIT_CLIENT_ID là mã đội." },
+  "solana-agent-kit": { en: "npm i @longtokit/solana-agent-kit, then agent.use(createLongToKitPlugin(...)).", vi: "npm i @longtokit/solana-agent-kit, rồi agent.use(createLongToKitPlugin(...))." },
+  sdk: { en: "npm i @longtokit/sdk. The starter agent in docs/arena uses this.", vi: "npm i @longtokit/sdk. Agent mẫu trong docs/arena dùng cách này." },
+  eliza: { en: "Call LongToKit from an ElizaOS action via @longtokit/sdk or plain HTTP.", vi: "Gọi LongToKit từ một action ElizaOS qua @longtokit/sdk hoặc HTTP." },
+  goat: { en: "Call LongToKit from a GOAT tool via @longtokit/sdk or plain HTTP.", vi: "Gọi LongToKit từ một tool GOAT qua @longtokit/sdk hoặc HTTP." },
+  other: { en: "Send header x-longtokit-arena: <team id> on every paid call; pay the 402 with x402 v2.", vi: "Gửi header x-longtokit-arena: <mã đội> với mọi lượt trả phí; trả 402 bằng x402 v2." },
+};
+const slugOf = (name: string) => name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "<team-name>";
 const dur = (ms: number) => {
   const m = Math.max(0, Math.round(ms / 60000));
   return m >= 1440 ? `${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h` : m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
@@ -48,7 +68,7 @@ export default function AgentArenaPage() {
     setLoading(true);
     fetch("/api/challenges/arena", { credentials: "same-origin", cache: "no-store" })
       .then(async (r) => {
-        const j = await r.json();
+        const j = await readJson<any>(r);
         if (!r.ok) throw new Error(j.error ?? `HTTP ${r.status}`);
         setSt(j as State);
         setErr("");
@@ -205,6 +225,7 @@ function TeamPanel({ st, signIn, busy, signedIn, onSaved }: { st: State | null; 
       <div className="card">
         <h3><Swords size={16} style={{ verticalAlign: -2 }} /> {L({ en: "Your team", vi: "Đội của bạn" })}</h3>
         <p>{L({ en: "Sign in with Phantom to register a team. One team per wallet; the wallet is the team owner.", vi: "Đăng nhập Phantom để đăng ký đội. Mỗi ví một đội; ví là chủ đội." })}</p>
+        <p className="muted" style={{ fontSize: 12.5 }}><a className="link" href={`https://www.youtube.com/watch?v=${GUIDE_VIDEO}`} target="_blank" rel="noreferrer">{L({ en: "Watch the 3-minute registration guide", vi: "Xem video hướng dẫn đăng ký (3 phút)" })} <ExternalLink size={11} /></a></p>
         <button className="btn mt" onClick={signIn} disabled={busy}><Wallet size={15} /> {busy ? "…" : L({ en: "Sign in with Phantom", vi: "Đăng nhập Phantom" })}</button>
       </div>
     );
@@ -229,6 +250,7 @@ function TeamPanel({ st, signIn, busy, signedIn, onSaved }: { st: State | null; 
     <div className="card">
       <div className="row between">
         <h3 style={{ margin: 0 }}><Swords size={16} style={{ verticalAlign: -2 }} /> {team ? team.name : L({ en: "Register your team", vi: "Đăng ký đội" })}</h3>
+        {!team && <a className="link" style={{ fontSize: 12.5 }} href={`https://www.youtube.com/watch?v=${GUIDE_VIDEO}`} target="_blank" rel="noreferrer">{L({ en: "Video guide", vi: "Video hướng dẫn" })} <ExternalLink size={11} /></a>}
         {team && !edit && st?.season.phase !== "ended" && <button className="btn outline sm" onClick={() => setEdit(true)}>{L({ en: "Edit", vi: "Sửa" })}</button>}
       </div>
       {team && !edit && me?.stats && (
@@ -250,15 +272,32 @@ function TeamPanel({ st, signIn, busy, signedIn, onSaved }: { st: State | null; 
       )}
       {showForm && (
         <div className="stack mt" style={{ gap: 10 }}>
-          <label className="arena-f">{L({ en: "Team name", vi: "Tên đội" })}<input className="input" value={f.name} maxLength={32} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Rug Busters" /></label>
+          <label className="arena-f">{L({ en: "Team name", vi: "Tên đội" })}<input className="input" value={f.name} maxLength={32} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Rug Busters" />
+            <span className="arena-hint">{L({ en: "3–32 characters: letters, numbers, spaces and . _ -. Shown on the leaderboard.", vi: "3–32 ký tự: chữ, số, khoảng trắng và . _ -. Hiện trên bảng xếp hạng." })}</span>
+          </label>
           <label className="arena-f">{L({ en: "Built with", vi: "Xây bằng" })}
             <select className="input" value={f.framework} onChange={(e) => setF({ ...f, framework: e.target.value })}>
-              {(st?.frameworks ?? Object.keys(FW_LABEL)).map((k) => <option key={k} value={k}>{FW_LABEL[k] ?? k}</option>)}
+              {(st?.frameworks ?? Object.keys(FW_LABEL)).map((k) => <option key={k} value={k}>{FW_OPTION[k] ?? FW_LABEL[k] ?? k}</option>)}
             </select>
+            {FW_HINT[f.framework] && <span className="arena-hint">{L(FW_HINT[f.framework])}</span>}
           </label>
-          <label className="arena-f">{L({ en: "Repo (https, optional now)", vi: "Repo (https, có thể thêm sau)" })}<input className="input" value={f.repo} onChange={(e) => setF({ ...f, repo: e.target.value })} placeholder="https://github.com/…" /></label>
-          <label className="arena-f">{L({ en: "Demo video (optional)", vi: "Video demo (tuỳ chọn)" })}<input className="input" value={f.demo} onChange={(e) => setF({ ...f, demo: e.target.value })} placeholder="https://…" /></label>
-          <label className="arena-f">{L({ en: "What does your agent do?", vi: "Agent của bạn làm gì?" })}<textarea className="input" rows={2} maxLength={280} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })} /></label>
+          <label className="arena-f">{L({ en: "Repo (https, your fork or pull request)", vi: "Repo (https, bản fork hoặc pull request)" })}<input className="input" value={f.repo} onChange={(e) => setF({ ...f, repo: e.target.value })} placeholder={`https://github.com/<you>/agent-arena-mono-repo/tree/main/${slugOf(f.name)}`} />
+            <span className="arena-hint">
+              {L({ en: "Do this before you register: fork ", vi: "Làm trước khi đăng ký: fork " })}
+              <a className="link" href={MONO_REPO} target="_blank" rel="noreferrer">longtokit/agent-arena-mono-repo</a>
+              {L({ en: ", add ", vi: ", thêm " })}<code>{slugOf(f.name)}/README.md</code>
+              {L({ en: " (how to run, where the agent calls LongToKit, how it decides to buy or stop) and open a pull request, then paste the link to your folder or PR here. Once you have your team id, add it to that README and push.", vi: " (cách chạy, chỗ agent gọi LongToKit, cách agent quyết định mua hay dừng) rồi mở pull request, sau đó dán link thư mục hoặc PR vào đây. Có mã đội rồi thì thêm vào README đó và push." })}
+            </span>
+          </label>
+          <label className="arena-f">{L({ en: "Demo video (optional: a 1–3 min screen recording, add or update it weekly)", vi: "Video demo (tuỳ chọn: quay màn hình 1–3 phút, thêm hoặc cập nhật theo tuần)" })}
+            <input className="input" value={f.demo} onChange={(e) => setF({ ...f, demo: e.target.value })} placeholder="https://youtu.be/…" />
+            <span className="arena-hint">
+              {L({ en: "Show 3 things: 1) your agent running in a terminal, 2) one token it BLOCKED and one it bought, 3) your team on the practice board. Upload to YouTube (unlisted is fine), Loom or X and paste the link. Leave it empty now if you like; add it to your README too.", vi: "Quay 3 thứ: 1) agent chạy trong terminal, 2) một token bị chặn (BLOCKED) và một token được mua, 3) đội của bạn trên bảng luyện tập. Tải lên YouTube (Unlisted cũng được), Loom hoặc X rồi dán link. Có thể để trống lúc này; nhớ thêm vào README nữa." })}
+            </span>
+          </label>
+          <label className="arena-f">{L({ en: "What does your agent do? (optional)", vi: "Agent của bạn làm gì? (tuỳ chọn)" })}<textarea className="input" rows={2} maxLength={280} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })} placeholder="Trading agent that never buys blind: every new token goes through LongToKit's safe swap quote first." />
+            <span className="arena-hint">{L({ en: "In English, up to 280 characters: strategy, signal sources, how it handles risk.", vi: "Tiếng Anh, tối đa 280 ký tự: chiến lược, nguồn tín hiệu, cách quản lý rủi ro." })} · {f.about.length}/280</span>
+          </label>
           <div className="row">
             <button className="btn" onClick={save} disabled={saving}>{saving ? "…" : team ? L({ en: "Save", vi: "Lưu" }) : L({ en: "Create team", vi: "Tạo đội" })}</button>
             {team && <button className="btn outline" onClick={() => setEdit(false)}>{L({ en: "Cancel", vi: "Huỷ" })}</button>}
@@ -281,17 +320,32 @@ function HowTo({ teamId }: { teamId?: string }) {
     <div className="card">
       <h3>{L({ en: "How to compete", vi: "Cách tham gia" })}</h3>
       <ol className="arena-steps">
-        <li>{L({ en: "Register your team (left) and copy the team id.", vi: "Đăng ký đội (bên trái) và chép mã đội." })}</li>
+        <li>{L({ en: "Fork longtokit/agent-arena-mono-repo, add your team folder (copy _template/) and open a pull request.", vi: "Fork longtokit/agent-arena-mono-repo, thêm thư mục đội (chép _template/) và mở pull request." })}</li>
+        <li>{L({ en: "Register your team (left) with that repo link and copy the team id.", vi: "Đăng ký đội (bên trái) với link repo đó và chép mã đội." })}</li>
+        <li>{L({ en: "Add the team id to your folder's README and push: the pull request updates.", vi: "Thêm mã đội vào README trong thư mục đội rồi push: pull request tự cập nhật." })}</li>
         <li>{L({ en: "Put it in your agent as LONGTOKIT_CLIENT_ID (SDK, MCP server, Solana Agent Kit plugin) or send the x-longtokit-arena header.", vi: "Đặt mã đó vào agent qua biến LONGTOKIT_CLIENT_ID (SDK, MCP server, plugin Solana Agent Kit) hoặc gửi header x-longtokit-arena." })}</li>
         <li>{L({ en: "Have the agent check tokens (risk) and ask for safe-swap quotes before buying. Each settled paid call is credited to your team.", vi: "Cho agent kiểm tra token (risk) và xin báo giá safe-swap trước khi mua. Mỗi lượt trả phí thành công được cộng cho đội." })}</li>
-        <li>{L({ en: "Practise free-ish on devnet, then switch to mainnet for the season.", vi: "Luyện trên devnet trước, rồi chuyển sang mainnet khi mùa giải bắt đầu." })}</li>
-        <li>{L({ en: "Before the end: add repo + demo for the judges.", vi: "Trước khi kết thúc: thêm repo + demo cho giám khảo." })}</li>
+        <li>{L({ en: "Practise on devnet, then switch to mainnet for the season. Add a demo video before the end.", vi: "Luyện trên devnet trước, rồi chuyển sang mainnet khi vào mùa giải. Thêm video demo trước khi kết thúc." })}</li>
       </ol>
       <div className="muted mt" style={{ fontSize: 12 }}>MCP / SDK (.env)</div>
       <pre className="arena-code">{env}</pre>
       <pre className="arena-code">{curl}</pre>
       <div className="muted" style={{ fontSize: 12.5 }}>
         {L({ en: "Prices and endpoints:", vi: "Giá và endpoint:" })} <Link className="link" href="/marketplace">Agent API</Link>
+      </div>
+      <div className="muted mt" style={{ fontSize: 12 }}>{L({ en: "Video guide: register your team (3 min)", vi: "Video hướng dẫn đăng ký đội (3 phút)" })}</div>
+      <div className="arena-video">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${GUIDE_VIDEO}?rel=0`}
+          title="Agent Arena: register your team"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      </div>
+      <div className="muted" style={{ fontSize: 12.5 }}>
+        <a className="link" href={`https://www.youtube.com/watch?v=${GUIDE_VIDEO}`} target="_blank" rel="noreferrer">{L({ en: "Watch on YouTube", vi: "Xem trên YouTube" })} <ExternalLink size={11} /></a>
       </div>
     </div>
   );

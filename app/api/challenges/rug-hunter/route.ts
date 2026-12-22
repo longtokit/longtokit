@@ -1,18 +1,21 @@
 // Rug Hunter Weekly API.
 //   GET  ?week=2026-W52  → pool of pickable tokens, leaderboard, and (signed in) your picks
 //   POST { network, address, call: "RUG" | "LIVE" }  → lock in a call (Phantom sign-in required)
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { BATCH_NETWORKS, ensureCurrentBatch } from "@/lib/server/batch";
 import { sessionAddress } from "@/lib/server/session";
 import { GameError, gameState, makePick } from "@/lib/server/rug-hunter";
 import { clientIp, rateLimit } from "@/lib/server/ratelimit";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function GET(req: NextRequest) {
   const rl = rateLimit(clientIp(req.headers));
   if (!rl.ok) return NextResponse.json({ error: "too many requests" }, { status: 429, headers: { "retry-after": String(rl.retryAfter) } });
   try {
+    // the pick pool comes from the 4-hour Rug Radar batches: start this slot's batch in the background if missing
+    after(() => Promise.allSettled((BATCH_NETWORKS as string[]).map((n) => ensureCurrentBatch(n))));
     const wallet = await sessionAddress(req);
     return NextResponse.json(await gameState(wallet, new URL(req.url).searchParams.get("week") ?? undefined));
   } catch (e) {

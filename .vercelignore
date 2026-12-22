@@ -11,3 +11,10 @@ cre/.env
 mcp/dist
 _to_delete
 .cre_build_tmp.js
+.env.*
+!.env.example
+scripts/deploy/.env.deploy
+packages/*/node_modules
+packages/*/dist
+packages/*/src
+.git
