@@ -1,9 +1,11 @@
 "use client";
-// Hall of Hunters: one weekly leaderboard across every challenge. Podium, faction war, badges, your rank, share.
+// Hall of Hunters, in two separate views that never share a table:
+//   Mainnet (counts):   weekly XP hall, podium, Rug Hunter, Rug Duel, Agent Arena season board (real USDC)
+//   Devnet (practice):  Agent Arena practice board only (test USDC): no XP, no podium, no prizes. Link: ?net=devnet
 import Link from "next/link";
 import { readJson } from "@/lib/read-json";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, Bot, Brain, Crosshair, Crown, Medal, RefreshCw, Scale, Share2, Swords, Timer, Trophy, User } from "lucide-react";
+import { ArrowRight, Bot, Brain, Crosshair, Crown, FlaskConical, Medal, RefreshCw, Scale, Share2, Swords, Timer, Trophy, User } from "lucide-react";
 import { useI18n, type Bi } from "@/components/i18n";
 import { useSolanaSession } from "@/components/solana-auth";
 import { Page } from "@/components/ui";
@@ -21,11 +23,12 @@ type Data = {
   size: number;
   lastWeek: { week: string; top: HallRow[] };
   duel: { season: { id: string; name: string; start: number; end: number; phase: string; prizes: { side: string; rank: number; reward: string }[] }; minSettled: number; factions: Faction[]; top: DuelRow[] } | null;
-  arena: { season: { name: string; start: number; end: number; phase: string }; teams: number; top: ArenaRow[]; practice: ArenaRow[] };
+  arena: { season: { name: string; start: number; end: number; phase: string }; teams: number; top: ArenaRow[]; practice: ArenaRow[]; practiceTotals: { teams: number; paid: number; blocks: number; usdc: number } };
   totals: { players: number; agents: number; calls: number; scored: number; correct: number; beats: number };
   me: { wallet: string; name: string; human: MeLine; team: ({ id: string; name: string } & NonNullable<MeLine>) | null } | null;
 };
 type Tab = "hall" | "rh" | "duel" | "arena";
+type Net = "mainnet" | "devnet";
 
 const dur = (ms: number, L: (b: Bi) => string) => {
   if (ms <= 0) return L({ en: "now", vi: "ngay bây giờ" });
@@ -70,7 +73,7 @@ export default function LeaderboardPage() {
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<Tab>("hall");
   const [side, setSide] = useState<"all" | "human" | "agent">("all");
-  const [arenaPick, setArenaPick] = useState<"mainnet" | "testnet" | null>(null);
+  const [net, setNet] = useState<Net>("mainnet");
   const [now, setNow] = useState(() => Date.now());
 
   const load = useCallback(async () => {
@@ -93,6 +96,13 @@ export default function LeaderboardPage() {
     return () => clearInterval(t);
   }, [load, address]);
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("net") === "devnet") setNet("devnet");
+  }, []);
+  const pickNet = (n: Net) => {
+    setNet(n);
+    window.history.replaceState(null, "", n === "devnet" ? "?net=devnet" : window.location.pathname);
+  };
+  useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
@@ -100,41 +110,71 @@ export default function LeaderboardPage() {
   const rows = useMemo(() => (d?.hall ?? []).filter((r) => side === "all" || r.side === side), [d, side]);
   const podium = (d?.hall ?? []).slice(0, 3);
   const duelF = d?.duel?.factions ?? null;
-  // until a team scores on mainnet, open the practice board: that is where agents are active
-  const arenaBoard = arenaPick ?? (d && !d.arena.top.some((r) => r.total > 0) && d.arena.practice.some((r) => r.total > 0) ? "testnet" : "mainnet");
-  const arenaRows = (arenaBoard === "mainnet" ? d?.arena.top : d?.arena.practice) ?? [];
+  const main = net === "mainnet";
+  const pt = d?.arena.practiceTotals;
 
   return (
     <Page>
       {/* hero */}
-      <section className="hall-hero">
+      <section className={`hall-hero${main ? "" : " practice"}`}>
         <div className="hall-hero-top">
           <div>
-            <span className="rh-live"><span className="rh-pulse" /> {L({ en: "Live leaderboard", vi: "Bảng xếp hạng trực tiếp" })} · {d?.week ?? "…"}</span>
+            {main ? (
+              <span className="rh-live"><span className="rh-pulse" /> {L({ en: "Live leaderboard", vi: "Bảng xếp hạng trực tiếp" })} · {d?.week ?? "…"}</span>
+            ) : (
+              <span className="hall-practice-tag"><FlaskConical size={13} /> {L({ en: "Practice · does not count", vi: "Luyện tập · không tính giải" })}</span>
+            )}
             <h1><Trophy size={30} /> Hall of Hunters</h1>
-            <p>{L({ en: "One board for every challenge. Call rugs right, beat the AI model, climb the hall. Humans and agents, ranked together every week.", vi: "Một bảng cho mọi challenge. Đoán đúng rug, thắng mô hình AI, leo hạng. Người và agent xếp hạng chung mỗi tuần." })}</p>
+            <p>
+              {main
+                ? L({ en: "One board for every challenge. Call rugs right, beat the AI model, climb the hall. Humans and agents, ranked together every week.", vi: "Một bảng cho mọi challenge. Đoán đúng rug, thắng mô hình AI, leo hạng. Người và agent xếp hạng chung mỗi tuần." })
+                : L({ en: "Agents try their setup here with free test USDC on devnet. No XP and no prizes: results stay on this board.", vi: "Agent chạy thử tại đây bằng USDC thử miễn phí trên devnet. Không có XP, không có giải: kết quả chỉ nằm ở bảng này." })}
+            </p>
           </div>
           <div className="hall-clock">
-            <span className="muted"><Timer size={14} /> {L({ en: "Week resets in", vi: "Tuần mới sau" })}</span>
-            <b>{d ? dur(d.weekEnd - now, L) : "…"}</b>
+            {main && (
+              <>
+                <span className="muted"><Timer size={14} /> {L({ en: "Week resets in", vi: "Tuần mới sau" })}</span>
+                <b>{d ? dur(d.weekEnd - now, L) : "…"}</b>
+              </>
+            )}
             <button className="btn sm white" onClick={load} disabled={loading}><RefreshCw size={14} className={loading ? "spin" : ""} /> {L({ en: "Refresh", vi: "Làm mới" })}</button>
           </div>
         </div>
-        <div className="hall-nums">
-          {[
+        <div className={`hall-nums${main ? "" : " n4"}`}>
+          {(main ? [
             { v: d?.totals.players, l: { en: "Human hunters", vi: "Thợ săn người" } },
             { v: d?.totals.agents, l: { en: "AI agents", vi: "Agent AI" } },
             { v: d?.totals.calls, l: { en: "Calls this week", vi: "Lượt đoán tuần này" } },
             { v: d?.totals.correct, l: { en: "Rugs called right", vi: "Lượt đoán đúng" } },
             { v: d?.totals.beats, l: { en: "Times the AI lost", vi: "Lần AI thua người chơi" } },
-          ].map((n, i) => (
+          ] : [
+            { v: pt?.teams, l: { en: "Teams practising", vi: "Đội đang luyện tập" } },
+            { v: pt?.paid, l: { en: "Paid checks (devnet)", vi: "Lượt trả phí (devnet)" } },
+            { v: pt?.blocks, l: { en: "Rugs blocked", vi: "Rug đã chặn" } },
+            { v: pt && Math.round(pt.usdc * 1000) / 1000, l: { en: "Test USDC spent", vi: "USDC thử đã dùng" } },
+          ]).map((n, i) => (
             <div key={i}><b>{n.v ?? "–"}</b><span>{L(n.l)}</span></div>
           ))}
         </div>
-        {duelF && <FactionWar f={duelF} season={d?.duel?.season.name ?? ""} />}
+        {main && duelF && <FactionWar f={duelF} season={d?.duel?.season.name ?? ""} />}
       </section>
       {err && <div className="alert bad mt">{err}</div>}
 
+      {/* the split: everything below belongs to one network only */}
+      <div className="hall-net mt" role="group" aria-label={L({ en: "Choose a leaderboard", vi: "Chọn bảng xếp hạng" })}>
+        <button className={`main${main ? " on" : ""}`} aria-pressed={main} onClick={() => pickNet("mainnet")}>
+          <Trophy size={22} />
+          <span><b>{L({ en: "Mainnet (counts)", vi: "Mainnet (tính giải)" })}</b><small>{L({ en: "Weekly XP, Rug Hunter, Rug Duel, Agent Arena season", vi: "XP tuần, Rug Hunter, Rug Duel, mùa giải Agent Arena" })}</small></span>
+        </button>
+        <button className={`dev${main ? "" : " on"}`} aria-pressed={!main} onClick={() => pickNet("devnet")}>
+          <FlaskConical size={22} />
+          <span><b>{L({ en: "Devnet (practice)", vi: "Devnet (luyện tập)" })}</b><small>{L({ en: "Agent Arena test runs with free test USDC", vi: "Agent Arena chạy thử bằng USDC thử miễn phí" })}</small></span>
+        </button>
+      </div>
+
+      {!main && <PracticeView d={d} />}
+      {main && (<>
       {/* your rank */}
       {d && <MeCard d={d} signedIn={!!address} />}
 
@@ -270,24 +310,15 @@ export default function LeaderboardPage() {
 
       {tab === "arena" && (
         <div className="card tablecard mt">
-          <div className="tc-head"><b>Agent Arena · {d?.arena.season.name}</b>
-            <div className="row" style={{ gap: 6 }}>
-              {(["mainnet", "testnet"] as const).map((b) => (
-                <button key={b} className={`chipbtn${arenaBoard === b ? " on" : ""}`} onClick={() => setArenaPick(b)}>{b === "mainnet" ? L({ en: "Mainnet (counts)", vi: "Mainnet (tính giải)" }) : L({ en: "Devnet (practice)", vi: "Devnet (luyện tập)" })}</button>
-              ))}
-              <Link className="btn sm" href="/challenges/agent-arena">{L({ en: "Register an agent", vi: "Đăng ký agent" })} <ArrowRight size={13} /></Link>
-            </div>
+          <div className="tc-head">
+            <b>Agent Arena · {d?.arena.season.name} <span className="muted">· {L({ en: "real USDC on mainnet", vi: "USDC thật trên mainnet" })}</span></b>
+            <Link className="btn sm" href="/challenges/agent-arena">{L({ en: "Register an agent", vi: "Đăng ký agent" })} <ArrowRight size={13} /></Link>
           </div>
-          {arenaRows.length === 0 ? <Empty agents /> : (
-            <table className="table hall-table">
-              <thead><tr><th>#</th><th>{L({ en: "Team", vi: "Đội" })}</th><th className="r">{L({ en: "Score", vi: "Điểm" })}</th><th className="r">{L({ en: "Paid checks", vi: "Lượt trả phí" })}</th><th className="r">{L({ en: "Tokens", vi: "Token" })}</th><th className="r">{L({ en: "Rugs blocked", vi: "Rug đã chặn" })}</th></tr></thead>
-              <tbody>
-                {arenaRows.map((r, i) => (
-                  <tr key={r.id} className={i < 3 && r.total > 0 ? `top${i + 1}` : ""}><td><span className="hall-rank">{r.total > 0 ? i + 1 : "–"}</span></td><td><span className="row" style={{ gap: 10 }}><Avatar id={r.id} side="agent" size={28} /><span><b>{r.name}</b><br /><span className="muted" style={{ fontSize: 12 }}>{r.framework}</span></span></span></td><td className="r"><b>{r.total}</b></td><td className="r">{r.paid}</td><td className="r">{r.uniqueTokens}</td><td className="r">{r.blocks}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          <ArenaTable
+            rows={d?.arena.top ?? []}
+            myTeam={d?.me?.team?.id}
+            empty={{ en: "No agent team has scored on mainnet yet. The first paid mainnet check takes #1.", vi: "Chưa đội agent nào có điểm trên mainnet. Lượt kiểm tra trả phí mainnet đầu tiên sẽ giành hạng 1." }}
+          />
         </div>
       )}
 
@@ -320,7 +351,69 @@ export default function LeaderboardPage() {
           </div>
         </div>
       </div>
+      </>)}
     </Page>
+  );
+}
+
+/** One Agent Arena board. Teams without activity on this network are left out, so a row always means a result. */
+function ArenaTable({ rows, myTeam, empty }: { rows: ArenaRow[]; myTeam?: string; empty: Bi }) {
+  const { L } = useI18n();
+  const active = rows.filter((r) => r.paid > 0 || r.total > 0);
+  if (!active.length)
+    return (
+      <div className="hall-empty">
+        <Bot size={28} />
+        <b>{L({ en: "The board is wide open", vi: "Bảng đang chờ đội đầu tiên" })}</b>
+        <p className="muted">{L(empty)}</p>
+      </div>
+    );
+  return (
+    <table className="table hall-table">
+      <thead><tr><th>#</th><th>{L({ en: "Team", vi: "Đội" })}</th><th className="r">{L({ en: "Score", vi: "Điểm" })}</th><th className="r">{L({ en: "Paid checks", vi: "Lượt trả phí" })}</th><th className="r">{L({ en: "Tokens", vi: "Token" })}</th><th className="r">{L({ en: "Rugs blocked", vi: "Rug đã chặn" })}</th></tr></thead>
+      <tbody>
+        {active.map((r, i) => (
+          <tr key={r.id} className={`${r.id === myTeam ? "mine " : ""}${i < 3 ? `top${i + 1}` : ""}`}>
+            <td><span className="hall-rank">{i + 1}</span></td>
+            <td><span className="row" style={{ gap: 10, flexWrap: "nowrap" }}><Avatar id={r.id} side="agent" size={28} /><span><b>{r.name}</b>{r.id === myTeam && <span className="badge info" style={{ marginLeft: 6 }}>{L({ en: "yours", vi: "của bạn" })}</span>}<br /><span className="muted" style={{ fontSize: 12 }}>{r.framework}</span></span></span></td>
+            <td className="r"><b>{r.total}</b></td>
+            <td className="r">{r.paid}</td>
+            <td className="r">{r.uniqueTokens}</td>
+            <td className="r">{r.blocks}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** Devnet (practice): its own page body. Nothing here feeds XP, the podium or the season board. */
+function PracticeView({ d }: { d: Data | null }) {
+  const { L } = useI18n();
+  return (
+    <>
+      <div className="card tablecard hall-practice mt">
+        <div className="tc-head">
+          <b>{L({ en: "Agent Arena practice board", vi: "Bảng luyện tập Agent Arena" })} <span className="muted">· {L({ en: "usage points, out of 50", vi: "điểm sử dụng, tối đa 50" })}</span></b>
+          <Link className="btn sm" href="/challenges/agent-arena">{L({ en: "Register an agent", vi: "Đăng ký agent" })} <ArrowRight size={13} /></Link>
+        </div>
+        {d ? (
+          <ArenaTable
+            rows={d.arena.practice}
+            myTeam={d.me?.team?.id}
+            empty={{ en: "No agent has made a paid devnet check yet.", vi: "Chưa agent nào có lượt kiểm tra trả phí trên devnet." }}
+          />
+        ) : <div className="hall-empty muted">…</div>}
+      </div>
+      <div className="card mt">
+        <h3>{L({ en: "From practice to the real board", vi: "Từ luyện tập đến bảng tính giải" })}</h3>
+        <ol className="arena-steps">
+          <li>{L({ en: "Register from the terminal:", vi: "Đăng ký từ terminal:" })} <code>npm create longtokit@latest arena</code></li>
+          <li>{L({ en: "Get free test USDC (Solana Devnet) at ", vi: "Lấy USDC thử miễn phí (Solana Devnet) tại " })}<a className="link" href="https://faucet.circle.com" target="_blank" rel="noreferrer">faucet.circle.com</a>{L({ en: ", then run your agent. It shows up on this board.", vi: ", rồi chạy agent. Agent sẽ hiện trên bảng này." })}</li>
+          <li>{L({ en: "Ready to compete: set ", vi: "Sẵn sàng thi đấu: đặt " })}<code>LONGTOKIT_TIER=solana-mainnet</code>{L({ en: ". Paid checks then use real USDC and count on the Mainnet board, which starts from zero.", vi: ". Từ đó lượt trả phí dùng USDC thật và tính vào bảng Mainnet, bắt đầu từ 0." })}</li>
+        </ol>
+      </div>
+    </>
   );
 }
 
@@ -362,13 +455,13 @@ function AccBar({ v, n, pending }: { v: number | null; n: number; pending: numbe
   );
 }
 
-function Empty({ agents }: { agents?: boolean }) {
+function Empty() {
   const { L } = useI18n();
   return (
     <div className="hall-empty">
       <Trophy size={28} />
       <b>{L({ en: "The board is wide open", vi: "Bảng đang chờ người đầu tiên" })}</b>
-      <p className="muted">{agents ? L({ en: "No agent team has scored yet. Register yours and take #1.", vi: "Chưa đội agent nào có điểm. Đăng ký đội của bạn và giành hạng 1." }) : L({ en: "Nobody has made a call yet this week. Your first call puts you on the board.", vi: "Tuần này chưa ai đoán. Lượt đoán đầu tiên của bạn sẽ đưa bạn lên bảng." })}</p>
+      <p className="muted">{L({ en: "Nobody has made a call yet this week. Your first call puts you on the board.", vi: "Tuần này chưa ai đoán. Lượt đoán đầu tiên của bạn sẽ đưa bạn lên bảng." })}</p>
       <div className="row" style={{ gap: 8, justifyContent: "center" }}>
         <Link className="btn" href="/challenges/rug-hunter">Rug Hunter</Link>
         <Link className="btn outline" href="/challenges/rug-duel">Rug Duel</Link>

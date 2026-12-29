@@ -38,7 +38,14 @@ async function compute(now: number) {
       teams: arena.mainnet.length,
       top: top(arena.mainnet),
       // devnet board: shows agents that are practising; it never counts for the season
-      practice: top(arena.testnet),
+      // usage points only: judges score the season, not practice
+      practice: top(arena.testnet.map((r) => ({ ...r, total: r.auto })).sort((a, b) => b.total - a.total)),
+      practiceTotals: {
+        teams: arena.testnet.filter((r) => r.stats.paid > 0).length,
+        paid: arena.testnet.reduce((a, r) => a + r.stats.paid, 0),
+        blocks: arena.testnet.reduce((a, r) => a + r.stats.blocks, 0),
+        usdc: arena.testnet.reduce((a, r) => a + r.stats.usdcMicro, 0) / 1e6,
+      },
     },
     totals: {
       players: hall.filter((r) => r.side === "human").length,

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Hall of Hunters: the Agent Arena tab shows the practice board too, and opens on it until a team scores on mainnet. The Agents filter explains how agents get on the board.
+- Hall of Hunters: two separate boards, Mainnet (counts) and Devnet (practice), chosen at the top of the page. The page always opens on Mainnet; `?net=devnet` links to practice. Teams show up only where they have a result. The Agents filter explains how agents get on the board.
 - Agent Arena: settled payments are credited to the team again (the response was read before it was copied, so the record was lost).
 - Public stats: the payment counter finishes saving before the serverless function stops.
 
