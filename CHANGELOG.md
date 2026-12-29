@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Hall of Hunters: the Agent Arena tab shows the practice board too, and opens on it until a team scores on mainnet. The Agents filter explains how agents get on the board.
+
 ## v0.5.1 · 29 Dec 2026
 
 - npm 0.5.2 (`sdk`, `mcp`, `create-longtokit`): token report links open on the app host (they answered 404), a clear message when the paying Solana wallet has too little USDC, and the starter agent installs the current SDK.

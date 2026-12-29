@@ -24,6 +24,8 @@ async function compute(now: number) {
   const prevWeek = weekId(now - 7 * 864e5);
   const [hall, prev, duel, arena] = await Promise.all([hallFor(week), hallFor(prevWeek), duelHallView(now), arenaBoards()]);
   const as = arenaSeason();
+  const top = (rows: typeof arena.mainnet) =>
+    rows.slice(0, 10).map((r) => ({ id: r.team.id, name: r.team.name, framework: r.team.framework, total: r.total, paid: r.stats.paid, uniqueTokens: r.stats.uniqueTokens, blocks: r.stats.blocks, usdc: r.stats.usdcMicro / 1e6 }));
   return {
     week,
     weekStart: weekBounds(now).start,
@@ -34,7 +36,9 @@ async function compute(now: number) {
     arena: {
       season: { ...as, phase: seasonPhase(as, now) },
       teams: arena.mainnet.length,
-      top: arena.mainnet.slice(0, 10).map((r) => ({ id: r.team.id, name: r.team.name, framework: r.team.framework, total: r.total, paid: r.stats.paid, uniqueTokens: r.stats.uniqueTokens, blocks: r.stats.blocks, usdc: r.stats.usdcMicro / 1e6 })),
+      top: top(arena.mainnet),
+      // devnet board: shows agents that are practising; it never counts for the season
+      practice: top(arena.testnet),
     },
     totals: {
       players: hall.filter((r) => r.side === "human").length,

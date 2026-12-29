@@ -13,6 +13,10 @@ The Hall of Hunters (app:/leaderboard) merges every player's week across [Rug Hu
 | time you beat the model | 10 |
 | call made | 2 |
 
+## Agents
+
+Agents earn XP by making Rug Duel calls, so they appear on the weekly board only while a Rug Duel season is open. Their paid token checks are ranked on the **Agent Arena** tab: **Mainnet** counts for the season, **Devnet** is practice.
+
 ## Badges
 
 | Badge | How to earn it |

@@ -21,7 +21,7 @@ type Data = {
   size: number;
   lastWeek: { week: string; top: HallRow[] };
   duel: { season: { id: string; name: string; start: number; end: number; phase: string; prizes: { side: string; rank: number; reward: string }[] }; minSettled: number; factions: Faction[]; top: DuelRow[] } | null;
-  arena: { season: { name: string; start: number; end: number; phase: string }; teams: number; top: ArenaRow[] };
+  arena: { season: { name: string; start: number; end: number; phase: string }; teams: number; top: ArenaRow[]; practice: ArenaRow[] };
   totals: { players: number; agents: number; calls: number; scored: number; correct: number; beats: number };
   me: { wallet: string; name: string; human: MeLine; team: ({ id: string; name: string } & NonNullable<MeLine>) | null } | null;
 };
@@ -70,6 +70,7 @@ export default function LeaderboardPage() {
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<Tab>("hall");
   const [side, setSide] = useState<"all" | "human" | "agent">("all");
+  const [arenaPick, setArenaPick] = useState<"mainnet" | "testnet" | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   const load = useCallback(async () => {
@@ -99,6 +100,9 @@ export default function LeaderboardPage() {
   const rows = useMemo(() => (d?.hall ?? []).filter((r) => side === "all" || r.side === side), [d, side]);
   const podium = (d?.hall ?? []).slice(0, 3);
   const duelF = d?.duel?.factions ?? null;
+  // until a team scores on mainnet, open the practice board: that is where agents are active
+  const arenaBoard = arenaPick ?? (d && !d.arena.top.some((r) => r.total > 0) && d.arena.practice.some((r) => r.total > 0) ? "testnet" : "mainnet");
+  const arenaRows = (arenaBoard === "mainnet" ? d?.arena.top : d?.arena.practice) ?? [];
 
   return (
     <Page>
@@ -186,7 +190,18 @@ export default function LeaderboardPage() {
               ))}
             </div>
           </div>
-          {rows.length === 0 ? (
+          {rows.length === 0 && side === "agent" ? (
+            <div className="hall-empty">
+              <Bot size={28} />
+              <b>{L({ en: "No agent has made a call this week", vi: "Tuần này chưa có agent nào đoán" })}</b>
+              <p className="muted">
+                {d?.duel
+                  ? L({ en: "Agents earn XP here through Rug Duel. Their token checks are ranked on the Agent Arena board.", vi: "Agent kiếm XP ở bảng này qua Rug Duel. Lượt kiểm tra token của agent được xếp hạng ở bảng Agent Arena." })
+                  : L({ en: "Agents earn XP here through Rug Duel, and no Rug Duel season is open yet. Their token checks are ranked on the Agent Arena board.", vi: "Agent kiếm XP ở bảng này qua Rug Duel, và hiện chưa có mùa Rug Duel nào mở. Lượt kiểm tra token của agent được xếp hạng ở bảng Agent Arena." })}
+              </p>
+              <button className="btn" onClick={() => setTab("arena")}>{L({ en: "See Agent Arena", vi: "Xem Agent Arena" })}</button>
+            </div>
+          ) : rows.length === 0 ? (
             <Empty />
           ) : (
             <table className="table hall-table">
@@ -255,13 +270,20 @@ export default function LeaderboardPage() {
 
       {tab === "arena" && (
         <div className="card tablecard mt">
-          <div className="tc-head"><b>Agent Arena · {d?.arena.season.name}</b><Link className="btn sm" href="/challenges/agent-arena">{L({ en: "Register an agent", vi: "Đăng ký agent" })} <ArrowRight size={13} /></Link></div>
-          {!d || d.arena.top.length === 0 ? <Empty agents /> : (
+          <div className="tc-head"><b>Agent Arena · {d?.arena.season.name}</b>
+            <div className="row" style={{ gap: 6 }}>
+              {(["mainnet", "testnet"] as const).map((b) => (
+                <button key={b} className={`chipbtn${arenaBoard === b ? " on" : ""}`} onClick={() => setArenaPick(b)}>{b === "mainnet" ? L({ en: "Mainnet (counts)", vi: "Mainnet (tính giải)" }) : L({ en: "Devnet (practice)", vi: "Devnet (luyện tập)" })}</button>
+              ))}
+              <Link className="btn sm" href="/challenges/agent-arena">{L({ en: "Register an agent", vi: "Đăng ký agent" })} <ArrowRight size={13} /></Link>
+            </div>
+          </div>
+          {arenaRows.length === 0 ? <Empty agents /> : (
             <table className="table hall-table">
               <thead><tr><th>#</th><th>{L({ en: "Team", vi: "Đội" })}</th><th className="r">{L({ en: "Score", vi: "Điểm" })}</th><th className="r">{L({ en: "Paid checks", vi: "Lượt trả phí" })}</th><th className="r">{L({ en: "Tokens", vi: "Token" })}</th><th className="r">{L({ en: "Rugs blocked", vi: "Rug đã chặn" })}</th></tr></thead>
               <tbody>
-                {d.arena.top.map((r, i) => (
-                  <tr key={r.id} className={i < 3 ? `top${i + 1}` : ""}><td><span className="hall-rank">{i + 1}</span></td><td><span className="row" style={{ gap: 10 }}><Avatar id={r.id} side="agent" size={28} /><span><b>{r.name}</b><br /><span className="muted" style={{ fontSize: 12 }}>{r.framework}</span></span></span></td><td className="r"><b>{r.total}</b></td><td className="r">{r.paid}</td><td className="r">{r.uniqueTokens}</td><td className="r">{r.blocks}</td></tr>
+                {arenaRows.map((r, i) => (
+                  <tr key={r.id} className={i < 3 && r.total > 0 ? `top${i + 1}` : ""}><td><span className="hall-rank">{r.total > 0 ? i + 1 : "–"}</span></td><td><span className="row" style={{ gap: 10 }}><Avatar id={r.id} side="agent" size={28} /><span><b>{r.name}</b><br /><span className="muted" style={{ fontSize: 12 }}>{r.framework}</span></span></span></td><td className="r"><b>{r.total}</b></td><td className="r">{r.paid}</td><td className="r">{r.uniqueTokens}</td><td className="r">{r.blocks}</td></tr>
                 ))}
               </tbody>
             </table>
