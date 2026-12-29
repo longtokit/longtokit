@@ -17,7 +17,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { ARENA_FRAMEWORKS, ARENA_REPO, createArenaClient, createLongToKitClient, type TokenCheck } from "../sdk/longtokit-client";
 
-const VERSION = "0.5.1";
+const VERSION = "0.5.2";
 const client = await createLongToKitClient({ client: "mcp" });
 const server = new McpServer({ name: "longtokit", version: VERSION });
 

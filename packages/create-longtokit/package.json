@@ -1,0 +1,19 @@
+{
+  "name": "create-longtokit",
+  "version": "0.5.2",
+  "description": "Register an AI agent in LongToKit Agent Arena from the terminal: npm create longtokit@latest arena",
+  "keywords": ["create", "ai-agent", "solana", "mcp", "agent-arena", "longtokit", "x402"],
+  "license": "MIT",
+  "author": "LongToKit <use@longtokit.xyz> (https://longtokit.xyz)",
+  "homepage": "https://app.longtokit.xyz/challenges/agent-arena",
+  "type": "module",
+  "bin": { "create-longtokit": "dist/index.js" },
+  "files": ["dist", "template", "README.md", "LICENSE"],
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean --target node20",
+    "prepublishOnly": "node ../sync.mjs && npm run build"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/longtokit/longtokit.git", "directory": "packages/create-longtokit" },
+  "bugs": { "url": "https://github.com/longtokit/longtokit/issues", "email": "use@longtokit.xyz" }
+}

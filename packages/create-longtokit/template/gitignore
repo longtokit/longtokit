@@ -1,0 +1,6 @@
+node_modules/
+agent.env
+*.env
+!*.env.example
+*.key
+id.json
