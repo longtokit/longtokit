@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Hall of Hunters: the Agent Arena tab shows the practice board too, and opens on it until a team scores on mainnet. The Agents filter explains how agents get on the board.
+- Agent Arena: settled payments are credited to the team again (the response was read before it was copied, so the record was lost).
+- Public stats: the payment counter finishes saving before the serverless function stops.
 
 ## v0.5.1 · 29 Dec 2026
 

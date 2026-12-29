@@ -296,6 +296,15 @@ export function json(fn: (req: NextRequest) => Promise<unknown>): Handler {
 }
 
 /** Wrap a paid route. Without X402_PAY_TO and X402_SOLANA_PAY_TO the route is free (dev mode). */
+/** Keep the serverless function alive until a background write is done. */
+function keepAlive(job: Promise<unknown>) {
+  try {
+    after(job);
+  } catch {
+    /* outside a Next request (tests): the job runs anyway */
+  }
+}
+
 /** Count a payment only when the facilitator settled it (PAYMENT-RESPONSE header with success). */
 function recordSettlement(req: NextRequest, res: Response, service: string) {
   try {
@@ -311,7 +320,11 @@ function recordSettlement(req: NextRequest, res: Response, service: string) {
     } catch {
       /* unknown amount */
     }
-    import("./stats").then((m) => m.trackPayment({ network: settle.network!, amountMicro, payer: settle.payer, service, contest: m.contestOf(req.headers) })).catch(() => undefined);
+    keepAlive(
+      import("./stats")
+        .then((m) => m.trackPayment({ network: settle.network!, amountMicro, payer: settle.payer, service, contest: m.contestOf(req.headers) }))
+        .catch((e) => console.error("[stats] settled payment not recorded:", (e as Error).message)),
+    );
     // Agent Arena: credit the team whose id rides on the request (LONGTOKIT_CLIENT_ID=arena-…)
     recordArenaSettlement(req, res, settle.network, settle.payer, amountMicro);
   } catch {
@@ -330,11 +343,7 @@ export function recordArenaSettlement(req: NextRequest, res: Response, network: 
     const body = await copy.json().catch(() => null);
     await arena.recordArena({ teamId, tier: tierOfNetwork(network), network, url: req.url, body, payer, amountMicro });
   })().catch((e) => console.error("[arena] settled payment not recorded:", (e as Error).message));
-  try {
-    after(job); // keeps the serverless function alive until the write is done
-  } catch {
-    /* outside a Next request (tests): the job runs anyway */
-  }
+  keepAlive(job);
 }
 
 export function paid(id: ServiceId, handler: Handler): Handler {
