@@ -12,7 +12,7 @@
     "start": "next start",
     "sync-artifacts": "node scripts/sync-artifacts.mjs",
     "agent": "tsx agent/demo-agent.ts",
-    "test": "tsx --test test/core.test.ts",
+    "test": "tsx --test test/core.test.ts && tsx --conditions=react-server --test test/arena-settlement.test.ts",
     "typecheck": "tsc --noEmit",
     "e2e:local": "tsx test/e2e-local.ts",
     "agent:link": "tsx agent/chainlink/link.ts",

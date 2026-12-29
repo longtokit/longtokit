@@ -1,6 +1,6 @@
 import { normAddr } from "@/core/networks";
 import "server-only";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { withX402, x402ResourceServer } from "@x402/next";
 import { HTTPFacilitatorClient, type FacilitatorClient } from "@x402/core/server";
 import { x402Facilitator } from "@x402/core/facilitator";
@@ -320,14 +320,21 @@ function recordSettlement(req: NextRequest, res: Response, service: string) {
 }
 
 export function recordArenaSettlement(req: NextRequest, res: Response, network: string, payer: string | undefined, amountMicro: number) {
-  (async () => {
+  // Clone now: after the first await the response is already being sent, and clone() then throws "Body has already been consumed"
+  const copy = res.clone();
+  const job = (async () => {
     const arena = await import("./arena");
     const teamId = arena.teamIdFromHeaders(req.headers);
     if (!teamId) return;
     const { tierOfNetwork } = await import("./stats");
-    const body = await res.clone().json().catch(() => null);
+    const body = await copy.json().catch(() => null);
     await arena.recordArena({ teamId, tier: tierOfNetwork(network), network, url: req.url, body, payer, amountMicro });
-  })().catch(() => undefined);
+  })().catch((e) => console.error("[arena] settled payment not recorded:", (e as Error).message));
+  try {
+    after(job); // keeps the serverless function alive until the write is done
+  } catch {
+    /* outside a Next request (tests): the job runs anyway */
+  }
 }
 
 export function paid(id: ServiceId, handler: Handler): Handler {
