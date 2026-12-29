@@ -13,7 +13,7 @@
 import "server-only";
 import { batchesPerDay, DEFAULT_BATCH_HOURS, DEFAULT_BATCH_SIZE, nextSlotAt, slotId, slotStart } from "@/core/batch";
 import type { DiscoveredToken } from "@/core/coingecko-parse";
-import { batchCandidates, scoreDiscovered, type BatchMeta, type RadarRow } from "./data";
+import { batchCandidates, HttpError, scoreDiscovered, type BatchMeta, type RadarRow } from "./data";
 import { recordRadar } from "./outcomes";
 import { del, get, listAll, listPush, set } from "./store";
 
@@ -35,6 +35,14 @@ export type Batch = {
   rows: RadarRow[];
   skipped: string[];
   candidates?: Candidate[];
+  /** failed attempts per token while the batch runs */
+  tries?: Record<string, number>;
+};
+
+/** Give up waiting for `p` after `ms` (the work itself goes on, its result is ignored). */
+const within = <T>(p: Promise<T>, ms: number): Promise<T | "timeout"> => {
+  let timer: ReturnType<typeof setTimeout>;
+  return Promise.race([p, new Promise<"timeout">((r) => (timer = setTimeout(() => r("timeout"), Math.max(0, ms))))]).finally(() => clearTimeout(timer));
 };
 
 const k = (network: string, id: string) => `batch:${network}:${id}`;
@@ -52,37 +60,53 @@ export async function runBatch(network = "solana", opts: { deadlineMs?: number; 
   let b = await get<Batch>(k(network, id));
   if (b?.finishedAt && !opts.force) return { network, id, done: true, already: true, scored: b.rows.length, of: b.size };
   if (!b || opts.force) {
-    const candidates = await batchCandidates(network, BATCH_SIZE);
+    const candidates = await within(batchCandidates(network, BATCH_SIZE), deadline - (Date.now() - t0));
+    if (candidates === "timeout") throw new Error("the data provider was too slow to list the candidates");
+    if (!candidates.length) throw new Error("the data provider returned no candidates (rate limit or quota?)");
     b = { id, network, hours: BATCH_HOURS, startedAt: t0, finishedAt: null, size: candidates.length, rows: [], skipped: [], candidates };
     await set(k(network, id), b, TTL);
   }
   const done = new Set([...b.rows.map((r) => r.address), ...b.skipped]);
   const todo = (b.candidates ?? []).filter((c) => !done.has(c.address));
-  const fresh: RadarRow[] = [];
+  const tries = (b.tries ??= {});
+  let lastError: string | undefined;
   for (let i = 0; i < todo.length; i += CHUNK) {
-    if (Date.now() - t0 > deadline) break;
-    const chunk = todo.slice(i, i + CHUNK);
-    const res = await Promise.allSettled(chunk.map((c) => scoreDiscovered(network, c, c.kind)));
-    res.forEach((r, j) => {
-      if (r.status === "fulfilled") {
-        b!.rows.push(r.value);
-        fresh.push(r.value);
-      } else b!.skipped.push(chunk[j].address);
-    });
+    const leftMs = deadline - (Date.now() - t0);
+    if (leftMs <= 0) break;
+    const fresh: RadarRow[] = [];
+    let closed = false; // results that arrive after the deadline are ignored: the next call redoes them
+    const work = todo.slice(i, i + CHUNK).map((c) =>
+      scoreDiscovered(network, c, c.kind).then(
+        (row) => {
+          if (!closed) fresh.push(row);
+        },
+        (e) => {
+          if (closed) return;
+          lastError = (e as Error).message;
+          const status = e instanceof HttpError ? e.status : 0;
+          if (status === 429) return; // rate limited: not the token's fault, try again on the next call
+          tries[c.address] = (tries[c.address] ?? 0) + 1;
+          if (status === 404 || tries[c.address] >= 3) b!.skipped.push(c.address);
+        },
+      ),
+    );
+    const r = await within(Promise.all(work), leftMs);
+    closed = true;
+    b.rows.push(...fresh);
+    // Save after every chunk, so a call that the host cuts short loses nothing.
+    // First sightings feed the accuracy tracker, which is the challenges' pick pool (first write wins, so a repeat is harmless).
+    await Promise.all([set(k(network, id), b, TTL), ...fresh.map((row) => recordRadar([row]).catch(() => undefined))]);
+    if (r === "timeout") break;
   }
-  // first sightings feed the accuracy tracker, which is the challenges' pick pool
-  if (fresh.length) await recordRadar(fresh).catch(() => undefined);
   const left = (b.candidates ?? []).length - b.rows.length - b.skipped.length;
   if (left <= 0) {
     b.finishedAt = Date.now();
-    const { candidates: _drop, ...published } = b;
+    const { candidates: _drop, tries: _tries, ...published } = b;
     await set(k(network, id), published, TTL);
     await set(k(network, "latest"), published, TTL);
     await listPush(k(network, "ids"), id);
-  } else {
-    await set(k(network, id), b, TTL);
   }
-  return { network, id, done: left <= 0, scored: b.rows.length, skipped: b.skipped.length, of: b.size, left: Math.max(0, left), ms: Date.now() - t0 };
+  return { network, id, done: left <= 0, scored: b.rows.length, skipped: b.skipped.length, of: b.size, left: Math.max(0, left), ms: Date.now() - t0, ...(left > 0 && lastError ? { error: lastError } : {}) };
 }
 
 export async function latestBatch(network = "solana"): Promise<Batch | null> {

@@ -5,16 +5,17 @@
   "workspaces": [
     "sdk",
     "mcp",
-    "solana-agent-kit"
+    "solana-agent-kit",
+    "create-longtokit"
   ],
   "scripts": {
     "sync": "node sync.mjs",
-    "build": "npm run sync && npm run build -w @longtokit/sdk && npm run build -w @longtokit/mcp && npm run build -w @longtokit/solana-agent-kit",
-    "pack:dry": "npm run build && npm pack --dry-run -w @longtokit/sdk -w @longtokit/mcp -w @longtokit/solana-agent-kit",
+    "build": "npm run sync && npm run build -w @longtokit/sdk && npm run build -w @longtokit/mcp && npm run build -w @longtokit/solana-agent-kit && npm run build -w create-longtokit",
+    "pack:dry": "npm run build && npm pack --dry-run -w @longtokit/sdk -w @longtokit/mcp -w @longtokit/solana-agent-kit -w create-longtokit",
     "smoke": "node smoke.mjs",
-    "publish:all": "npm run build && npm publish --access public -w @longtokit/sdk && npm publish --access public -w @longtokit/mcp && npm publish --access public -w @longtokit/solana-agent-kit",
+    "publish:all": "npm run build && npm publish --access public -w @longtokit/sdk && npm publish --access public -w @longtokit/mcp && npm publish --access public -w @longtokit/solana-agent-kit && npm publish --access public -w create-longtokit",
     "publish:github": "npm run build && for w in @longtokit/sdk @longtokit/mcp @longtokit/solana-agent-kit; do npm publish -w $w --registry=https://npm.pkg.github.com || exit 1; done",
-    "versions": "for n in sdk mcp solana-agent-kit; do echo \"@longtokit/$n  npmjs: $(npm view @longtokit/$n version 2>/dev/null || echo -)  local: $(node -p \"require('./$n/package.json').version\")\"; done"
+    "versions": "for n in sdk mcp solana-agent-kit; do echo \"@longtokit/$n  npmjs: $(npm view @longtokit/$n version 2>/dev/null || echo -)  local: $(node -p \"require('./$n/package.json').version\")\"; done; echo \"create-longtokit  npmjs: $(npm view create-longtokit version 2>/dev/null || echo -)  local: $(node -p \"require('./create-longtokit/package.json').version\")\""
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

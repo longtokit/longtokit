@@ -1,6 +1,6 @@
 {
   "name": "longtokit",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Long-tail token toolkit for AI agents: CoinGecko onchain data + Chainlink CRE, Data Feeds, VRF and x402. Next.js UI.",
@@ -34,6 +34,7 @@
     "duel:rehearsal": "node --conditions=react-server --import tsx scripts/duel-rehearsal.ts",
     "demo:record": "node scripts/record-demo.mjs",
     "batch": "node scripts/batch-run.mjs",
+    "check:cmc": "node scripts/check-cmc.mjs",
     "docs:build": "node scripts/docs-build.mjs"
   },
   "dependencies": {

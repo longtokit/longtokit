@@ -179,7 +179,7 @@ export function summarizeLaunches(network: string, pools: LaunchPool[], nowMs: n
   const chain = network === "solana" ? "Solana" : network.charAt(0).toUpperCase() + network.slice(1);
   let headline = pools.length
     ? `Of the last ${pools.length} new ${chain} pools (past ${ago(windowMinutes)}), only ${overall.healthyPct}% look tradable: ${overall.thinPct}% hold under $10k of liquidity and ${overall.oneWayPct}% show buys with zero sells.`
-    : `No new ${chain} pools returned by CoinGecko right now.`;
+    : `No new ${chain} pools returned right now.`;
   if (worstDex && bestDex && worstDex.dex !== bestDex.dex)
     headline += ` Healthiest venue: ${bestDex.label} (${bestDex.healthyPct}%). Weakest: ${worstDex.label} (${worstDex.healthyPct}%).`;
   return { network, sample: pools.length, windowMinutes, overall, groups, worst, headline, thresholds: LAUNCH_THRESHOLDS, generatedAt: nowMs };

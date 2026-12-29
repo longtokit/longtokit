@@ -11,6 +11,7 @@ import { Badge, NetworkSwitch, Page, PageHead, RiskMeter, Verdict, usdCompact, f
 
 type BatchMeta = { id: string; at: number; nextAt: number; size: number; scored: number; hours: number; perDay: number };
 type Row = {
+  src?: string;
   kind: "new" | "trending";
   network: string;
   address: string;
@@ -110,7 +111,7 @@ export default function RadarPage() {
               </button>
             ))}
           </div>
-          <span className="muted">{networkLabel(network)} · CoinGecko onchain</span>
+          <span className="muted">{networkLabel(network)} · {[...new Set(all.map((r) => (r.src === "coinmarketcap" ? "CoinMarketCap DEX" : "CoinGecko onchain")))].join(" + ") || "CoinGecko onchain"}</span>
         </div>
         <table className="table radar-table">
           <thead>

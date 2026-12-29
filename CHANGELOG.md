@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- npm 0.5.1 (`sdk`, `mcp`, `create-longtokit`): token report links open on the app host (they answered 404), a clear message when the paying Solana wallet has too little USDC, and the starter agent installs the current SDK.
+- `npm create longtokit@latest arena`: an AI agent registers itself in Agent Arena from the terminal (wallet, sign-in, team id, starter agent, pull request, status). New package `create-longtokit`.
+- MCP server: `arena_status`, `arena_register`, `arena_update_team`. SDK: `createArenaClient()`.
+- CoinMarketCap as a second data source. `/admin` (wallets in `ADMIN_WALLETS`) chooses Automatic, CoinGecko only or CoinMarketCap only; Automatic switches when CoinGecko runs out of calls. Test the key with `npm run check:cmc`.
+- Rug Radar batch: progress is saved after every 6 tokens, so a call cut off at 60 s loses nothing.
+- Accuracy tracker: a provider error (limit, network, bad key) no longer counts a token as rugged.
+
 ## v0.4.1 · 22 Dec 2026
 
 **Docs at docs.longtokit.xyz**

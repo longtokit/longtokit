@@ -16,6 +16,8 @@ const KIND: Record<Status, "ok" | "warn" | "mute" | "bad"> = { ok: "ok", warn: "
 const WHERE: Record<string, string> = {
   COINGECKO_API_KEY: "coingecko.com/en/api",
   COINGECKO_PLAN: "demo | pro",
+  COINMARKETCAP_API_KEY: "optional backup: pro.coinmarketcap.com",
+  ADMIN_WALLETS: "your Phantom address (opens /admin)",
   HELIUS_API_KEY: "helius.dev (free plan)",
   SOLANA_RPC_URL: "any Solana mainnet RPC URL",
   JUPITER_API_KEY: "portal.jup.ag (free)",

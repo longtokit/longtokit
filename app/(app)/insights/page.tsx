@@ -213,7 +213,7 @@ export default function InsightsPage() {
       </div>
 
       <p className="muted mt" style={{ fontSize: 12.5 }}>
-        {L({ en: "Data provided by", vi: "Dữ liệu cung cấp bởi" })} <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko</a> {L({ en: "onchain API", vi: "onchain API" })}
+        {L({ en: "Data provided by", vi: "Dữ liệu cung cấp bởi" })} {d?.source.startsWith("CoinMarketCap") ? <a href="https://coinmarketcap.com/api/" target="_blank" rel="noreferrer">CoinMarketCap</a> : <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko</a>} {L({ en: "onchain API", vi: "onchain API" })}
         {d ? ` · ${L({ en: "thresholds", vi: "ngưỡng" })}: < $${d.thresholds.thinLiquidityUsd.toLocaleString()} ${L({ en: "liquidity", vi: "thanh khoản" })}, ≥ ${d.thresholds.oneWayMinBuys} ${L({ en: "buys and 0 sells", vi: "lệnh mua và 0 lệnh bán" })}, ≤ ${d.thresholds.dumpPct}% ${L({ en: "price (1h)", vi: "giá (1h)" })}` : ""}.{" "}
         {L({ en: "Automated analysis, not financial advice.", vi: "Phân tích tự động, không phải lời khuyên tài chính." })}
       </p>

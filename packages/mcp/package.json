@@ -1,6 +1,6 @@
 {
   "name": "@longtokit/mcp",
-  "version": "0.4.0",
+  "version": "0.5.1",
   "description": "MCP server: lets Claude, Cursor or any MCP client check Solana and Base tokens for rug risk with LongToKit before trading.",
   "keywords": [
     "mcp",
@@ -30,7 +30,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@longtokit/sdk": "^0.4.0",
+    "@longtokit/sdk": "^0.5.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
   },

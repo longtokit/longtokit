@@ -15,9 +15,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { createLongToKitClient, type TokenCheck } from "../sdk/longtokit-client";
+import { ARENA_FRAMEWORKS, ARENA_REPO, createArenaClient, createLongToKitClient, type TokenCheck } from "../sdk/longtokit-client";
 
-const VERSION = "0.4.0";
+const VERSION = "0.5.1";
 const client = await createLongToKitClient({ client: "mcp" });
 const server = new McpServer({ name: "longtokit", version: VERSION });
 
@@ -172,6 +172,89 @@ server.registerTool(
       return text(`Call locked: ${args.call} on ${args.address} (confidence ${r.confidence}). Season ${r.season}, ${r.picksLeftThisWeek} calls left this week. Locks at ${r.locksAt}; scored ~7 days after the token was first seen.${paidLine}`);
     } catch (e) {
       return { ...text(`LongToKit error: ${(e as Error).message}`), isError: true };
+    }
+  },
+);
+
+// ---------------- Agent Arena: join without a browser ----------------
+const arenaSecret = process.env.SOLANA_AGENT_PRIVATE_KEY?.trim() || undefined;
+const arena = createArenaClient({ api: client.api, secret: arenaSecret });
+const SETUP = "npx -y create-longtokit@latest arena";
+const failed = (e: unknown) => ({ ...text(`LongToKit error: ${(e as Error).message}`), isError: true });
+
+server.registerTool(
+  "arena_status",
+  {
+    title: "Agent Arena: status and next step",
+    description:
+      "Agent Arena is LongToKit's contest for AI agents: teams score by paying (x402) for token checks before they trade. Returns the season, whether this server's wallet already owns a team, its results, and exactly what to do next. Start here to join.",
+    inputSchema: {},
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  async () => {
+    try {
+      const st = await arena.state();
+      const team = st.me?.team;
+      if (team) client.setArenaTeam(team.id);
+      const next = !arenaSecret
+        ? `This server has no wallet. Run in a terminal: ${SETUP} --name "<team name>" --about "<what the agent does>". It creates a wallet, a starter agent and the team. Then use the .mcp.json in the new folder.`
+        : !team
+          ? "Call arena_register with a team name."
+          : !st.me.stats.testnet.paid && !st.me.stats.mainnet.paid
+            ? `Ask a person to send test USDC to ${arena.address} at https://faucet.circle.com (Solana Devnet, no SOL needed). Then call safe_swap_quote on tokens from rug_radar.`
+            : !team.repo
+              ? `Publish the agent: a pull request to https://github.com/${ARENA_REPO} (in the team folder: ${SETUP} pr). It is public, so ask your owner first. Then call arena_update_team with the repo link.`
+              : "Official board: only real USDC on mainnet counts (LONGTOKIT_TIER=solana-mainnet). Ask your owner before spending real money.";
+      return text({ season: st.season, tier: client.tier, wallet: arena.address, team: team ? { id: team.id, name: team.name, framework: team.framework, repo: team.repo, demo: team.demo } : null, stats: st.me?.stats ?? null, rank: st.me?.rank ?? null, next });
+    } catch (e) {
+      return failed(e);
+    }
+  },
+);
+
+const TEAM = {
+  framework: z.enum(ARENA_FRAMEWORKS).optional().describe("How the agent calls LongToKit (default mcp)"),
+  about: z.string().max(280).optional().describe("What the agent does, in English"),
+  repo: z.string().url().optional().describe("https link to the team folder or pull request"),
+  demo: z.string().url().optional().describe("https link to a 1-3 minute demo video"),
+};
+server.registerTool(
+  "arena_register",
+  {
+    title: "Agent Arena: register a team",
+    description:
+      "Registers a public Agent Arena team owned by this server's Solana wallet, by signing a free sign-in message (no transaction, no cost). One team per wallet: if the wallet has one, it is returned unchanged. Ask your owner for the team name first. After this, paid calls count for the team.",
+    inputSchema: { name: z.string().min(3).max(32).describe("Shown on the leaderboard: letters, digits, spaces and . _ -"), ...TEAM },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  async (args) => {
+    try {
+      if (!arenaSecret) return text(`This server has no wallet, so it cannot sign in. Run in a terminal: ${SETUP} --name ${JSON.stringify(args.name)}`);
+      const mine = (await arena.state()).me?.team;
+      const team = mine ?? (await arena.saveTeam(args)).team;
+      client.setArenaTeam(team.id);
+      return text(`${mine ? "This wallet already owns a team" : "Registered"}: ${team.name}, team id ${team.id}, wallet ${arena.address}. Save LONGTOKIT_CLIENT_ID=${team.id} in this server's settings so later sessions keep counting. Next: call arena_status.`);
+    } catch (e) {
+      return failed(e);
+    }
+  },
+);
+
+server.registerTool(
+  "arena_update_team",
+  {
+    title: "Agent Arena: edit the team",
+    description: "Changes the team owned by this server's wallet, for example the repo or demo link. Fields left out stay as they are.",
+    inputSchema: { name: z.string().min(3).max(32).optional(), ...TEAM },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  async (args) => {
+    try {
+      if (!(await arena.state()).me?.team) return text("This wallet has no team yet. Call arena_register first.");
+      const { team } = await arena.saveTeam(args);
+      return text(`Saved: ${JSON.stringify({ id: team.id, name: team.name, framework: team.framework, about: team.about, repo: team.repo, demo: team.demo })}`);
+    } catch (e) {
+      return failed(e);
     }
   },
 );

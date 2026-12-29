@@ -72,6 +72,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/marketplace", key: "nav.api" },
       { href: "/setup", key: "nav.setup" },
+      { href: "/admin", label: { en: "Admin", vi: "Quản trị" } },
     ],
   },
 ];

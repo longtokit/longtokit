@@ -1,6 +1,6 @@
 {
   "name": "@longtokit/sdk",
-  "version": "0.4.0",
+  "version": "0.5.1",
   "description": "Rug-risk checks for Solana and Base tokens before an AI agent trades: SAFE, CAUTION or BLOCK with reasons. Pays per call with x402 (USDC on Solana or Base).",
   "keywords": [
     "solana",

@@ -105,8 +105,8 @@ export default function TokenView({ network, address }: { network: string; addre
               <h3 style={{ marginTop: 0 }}>{L({ en: `On ${networkLabel(network)}`, vi: `Trên ${networkLabel(network)}` })}</h3>
               <p className="muted">
                 {L({
-                  en: "The verdict above combines live CoinGecko onchain data with the token's mint account read from Solana (mint/freeze authority, Token-2022 extensions). Onchain enforcement (RugGuard, oracle history) runs on EVM today; on Solana, call the LongToKit API before your Jupiter swap.",
-                  vi: "Kết luận phía trên kết hợp dữ liệu onchain của CoinGecko với tài khoản mint của token đọc trực tiếp trên Solana (mint/freeze authority, extension Token-2022). Phần thực thi onchain (RugGuard, lịch sử oracle) hiện chạy trên EVM; trên Solana, hãy gọi API LongToKit trước khi swap qua Jupiter.",
+                  en: `The verdict above combines live ${a.snapshot.dataSource === "coinmarketcap" ? "CoinMarketCap DEX" : "CoinGecko onchain"} data with the token's mint account read from Solana (mint/freeze authority, Token-2022 extensions). Onchain enforcement (RugGuard, oracle history) runs on EVM today; on Solana, call the LongToKit API before your Jupiter swap.`,
+                  vi: `Kết luận phía trên kết hợp dữ liệu onchain của ${a.snapshot.dataSource === "coinmarketcap" ? "CoinMarketCap" : "CoinGecko"} với tài khoản mint của token đọc trực tiếp trên Solana (mint/freeze authority, extension Token-2022). Phần thực thi onchain (RugGuard, lịch sử oracle) hiện chạy trên EVM; trên Solana, hãy gọi API LongToKit trước khi swap qua Jupiter.`,
                 })}
               </p>
               <div className="row mt">

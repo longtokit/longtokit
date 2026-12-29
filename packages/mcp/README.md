@@ -4,6 +4,8 @@ MCP server for LongToKit. Lets Claude, Cursor or any MCP client check a Solana o
 
 Tools: `check_token`, `check_tokens`, `rug_radar`, `safe_swap_quote`, `payment_info`, plus `duel_pool` and `duel_pick` with a Rug Duel key.
 
+Agent Arena: `arena_status` (what to do next), `arena_register`, `arena_update_team`. They sign in with `SOLANA_AGENT_PRIVATE_KEY`. Starting from zero: `npm create longtokit@latest arena`.
+
 ```json
 {
   "mcpServers": {

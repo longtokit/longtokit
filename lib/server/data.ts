@@ -1,5 +1,8 @@
 import { isEvm, isTokenAddress, networkLabel, normAddr } from "@/core/networks";
 import "server-only";
+import { HttpError, LimitError } from "./http-error";
+import { canFallBack, HAS_CG, HAS_CMC, viaSource, type Source } from "./data-source";
+import { cmcDiscover, cmcLaunches, cmcSnapshot } from "./coinmarketcap";
 import { getMintFacts, getTop10Pct, SOLANA_RPC_LABEL } from "./solana";
 import { getSecondOpinion } from "./second-opinion";
 import type { SecondOpinion } from "@/core/second-opinion";
@@ -35,7 +38,8 @@ const API_KEY = (process.env.COINGECKO_API_KEY ?? "").trim();
 const ENV_PLAN = ((process.env.COINGECKO_PLAN ?? "").trim().toLowerCase() === "pro" ? "pro" : "demo") as "demo" | "pro";
 /** Current plan. Starts from COINGECKO_PLAN, then corrects itself if CoinGecko says the key belongs to the other plan. */
 let PLAN: "demo" | "pro" = ENV_PLAN;
-export const LIVE = API_KEY.length > 0;
+/** Live data is available: at least one provider key is set. */
+export const LIVE = HAS_CG || HAS_CMC;
 const SAMPLE_TIME = Math.floor(Date.parse("2026-12-14T09:00:00Z") / 1000);
 const WETH_BASE = "0x4200000000000000000000000000000000000006";
 
@@ -58,11 +62,7 @@ export const SAMPLE_TOKENS = Object.keys(SAMPLE)
   .filter((k) => k.startsWith("0x"))
   .map((address) => ({ network: "base", address, symbol: SAMPLE[address].token.data.attributes.symbol as string, sample: true }));
 
-export class HttpError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-  }
-}
+export { HttpError };
 
 export const rpc = createPublicClient({
   chain: sepolia,
@@ -86,7 +86,7 @@ const BASE_OVERRIDE = process.env.COINGECKO_BASE_URL; // testing only (e.g. a lo
 export async function cg<T = unknown>(url: string, ttlMs = 60_000): Promise<T> {
   const toPlan = (u: string) => u.replace(CG_BASE.demo, CG_BASE[PLAN]).replace(CG_BASE.pro, CG_BASE[PLAN]);
   url = toPlan(url);
-  if (!LIVE) throw new HttpError(400, "COINGECKO_API_KEY is not set on the server (.env.local), so only the sample tokens work.");
+  if (!API_KEY) throw new HttpError(400, "COINGECKO_API_KEY is not set on the server (.env.local), so only the sample tokens work.");
   const hit = cache.get(url);
   if (hit && Date.now() - hit.at < ttlMs) return hit.data as T;
   if (inflight.has(url)) return inflight.get(url) as Promise<T>;
@@ -95,10 +95,17 @@ export async function cg<T = unknown>(url: string, ttlMs = 60_000): Promise<T> {
     try {
       for (let attempt = 0; ; attempt++) {
         const target = BASE_OVERRIDE ? url.replace(CG_BASE[PLAN], BASE_OVERRIDE) : url;
-        const res = await fetch(target, { headers: { accept: "application/json", [CG_HEADER[PLAN]]: API_KEY }, cache: "no-store" });
-        if (res.status === 429 && attempt < 3) {
-          await sleep(1500 * (attempt + 1));
-          continue;
+        const res = await fetch(target, { headers: { accept: "application/json", [CG_HEADER[PLAN]]: API_KEY }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
+        if (res.status === 429) {
+          const why = (await res.text().catch(() => "")).slice(0, 300);
+          // plan credits used up: waiting does not help
+          if (/monthly|credits?\b|quota/i.test(why)) throw new LimitError("coingecko", "quota", `CoinGecko credits used up. ${why}`);
+          // with CoinMarketCap as a fallback one retry is enough
+          if (attempt < ((await canFallBack()) ? 1 : 3)) {
+            await sleep(1500 * (attempt + 1));
+            continue;
+          }
+          throw new LimitError("coingecko", "rate", `CoinGecko 429: ${why}`);
         }
         if (!res.ok) {
           const body = (await res.text()).slice(0, 300);
@@ -113,7 +120,7 @@ export async function cg<T = unknown>(url: string, ttlMs = 60_000): Promise<T> {
           }
           if (res.status === 401 || res.status === 403)
             throw new HttpError(res.status, `CoinGecko rejected the API key (${res.status}). Check COINGECKO_API_KEY and COINGECKO_PLAN=${PLAN} (demo keys start with "CG-" and use api.coingecko.com). ${body}`);
-          if (res.status === 404) throw new HttpError(404, `CoinGecko has no onchain data for this token/pool (404). Check the network id and address.`);
+          if (res.status === 404) throw new HttpError(404, `CoinGecko has no onchain data for this token/pool (404). Check the network id and address.`, "coingecko");
           throw new HttpError(res.status, `CoinGecko ${res.status}: ${body}`);
         }
         const data = await res.json();
@@ -152,7 +159,7 @@ export async function getEthUsd(): Promise<Eth> {
 export async function feedHealth() {
   const eth = await getEthUsd();
   let marketEthUsd: number | null = null;
-  if (LIVE) {
+  if (HAS_CG) {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const r = await cg<any>(simplePriceUrl(PLAN, "base", WETH_BASE));
@@ -174,15 +181,27 @@ export async function getSnapshot(network: string, address: string): Promise<Tok
     // Sample pools were priced at ETH=$3000; rescale to the live Chainlink price so path B stays meaningful onchain.
     const eth = await getEthUsd();
     snap.priceNative = (snap.priceNative * SAMPLE.ethUsdFallback) / eth.value;
-    return { ...snap, source: "sample (synthetic)" };
+    return { ...snap, dataSource: "sample", source: "sample (synthetic)" };
   }
   if (!isTokenAddress(network, address))
     throw new HttpError(400, isEvm(network) ? `"${address}" is not an EVM token address (0x + 40 hex).` : `"${address}" is not a ${networkLabel(network)} token mint (base58, 32–44 characters).`);
   const now = Math.floor(Date.now() / 1000);
-  const [tok, info] = await Promise.all([cg(tokenUrl(PLAN, network, address)), cg(tokenInfoUrl(PLAN, network, address)).catch(() => null)]);
-  const snap = parseSnapshot(network, address, tok, info, now);
-  if (!snap.topPoolAddress) throw new HttpError(404, `No DEX pool found for ${snap.symbol} on ${network}.`);
-  let source = `CoinGecko ${PLAN} API (live)`;
+  const snap: TokenSnapshot = await viaSource<TokenSnapshot>({
+    coingecko: async () => {
+      const [tok, info] = await Promise.all([
+        cg(tokenUrl(PLAN, network, address)),
+        cg(tokenInfoUrl(PLAN, network, address)).catch((e) => {
+          if (e instanceof LimitError) throw e; // a verdict without holder and honeypot data would look too good
+          return null;
+        }),
+      ]);
+      const s = parseSnapshot(network, address, tok, info, now);
+      if (!s.topPoolAddress) throw new HttpError(404, `No DEX pool found for ${s.symbol} on ${network}.`, "coingecko");
+      return { ...s, dataSource: "coingecko" };
+    },
+    coinmarketcap: async () => ({ ...(await cmcSnapshot(network, address)), dataSource: "coinmarketcap" }),
+  });
+  let source = snap.dataSource === "coinmarketcap" ? "CoinMarketCap DEX API (live)" : `CoinGecko ${PLAN} API (live)`;
   if (network === "solana") source += await enrichSolana(snap);
   return { ...snap, source };
 }
@@ -220,7 +239,8 @@ async function enrichMint(snap: TokenSnapshot): Promise<string> {
 export async function analyze(network: string, address: string) {
   const [snap, eth] = await Promise.all([getSnapshot(network, address), getEthUsd()]);
   const risk = scoreRisk(snap);
-  const applicable = ETH_NATIVE_NETWORKS.has(network);
+  // CoinMarketCap gives no pool price in the native coin, so there is no second price path to compare
+  const applicable = ETH_NATIVE_NETWORKS.has(network) && snap.dataSource !== "coinmarketcap";
   const sanity = sanityCheck(snap.priceUsd, snap.priceNative, eth.value);
   return { snapshot: snap, risk, chainlinkEthUsd: eth, sanity: { ...sanity, applicable, ok: applicable ? sanity.ok : true } };
 }
@@ -231,6 +251,7 @@ export async function buildReportPayload(tokens: { network: string; address: str
   const results = await Promise.allSettled(
     tokens.slice(0, 8).map(async (t) => {
       const s = await getSnapshot(t.network, t.address);
+      if (s.dataSource === "coinmarketcap") throw new HttpError(503, "oracle reports need the pool price from CoinGecko, which is out of calls or switched off");
       s.observedAt = now;
       const r = scoreRisk(s);
       return { symbol: s.symbol, update: toOnchainUpdate(s, r), risk: r, source: s.source };
@@ -249,12 +270,17 @@ export async function buildReportPayload(tokens: { network: string; address: str
 export async function getEligible(network: string, address: string, minUsd: number) {
   if (isEvm(network) && isSample(address)) return eligibleFromTrades(SAMPLE[address.toLowerCase()].trades, minUsd);
   const s = await getSnapshot(network, address);
+  if (s.dataSource === "coinmarketcap") throw new HttpError(503, "Airdrop eligibility needs CoinGecko pool trades, and CoinGecko is out of calls or switched off.");
   return eligibleFromTrades(await cg(poolTradesUrl(PLAN, network, s.topPoolAddress)), minUsd, { tokenIsBase: s.tokenIsBase, max: 30 });
 }
 
 // ---------------- discovery (live) ----------------
 export async function discover(network: string, kind: "trending" | "new"): Promise<DiscoveredToken[]> {
-  return parseDiscoveredPools(network, await cg(discoverUrl(PLAN, network, kind), 120_000), Math.floor(Date.now() / 1000)).slice(0, 12);
+  const found = await viaSource({
+    coingecko: async () => parseDiscoveredPools(network, await cg(discoverUrl(PLAN, network, kind), 120_000), Math.floor(Date.now() / 1000)),
+    coinmarketcap: () => cmcDiscover(network, kind, 20),
+  });
+  return found.slice(0, 12);
 }
 
 /**
@@ -264,7 +290,20 @@ export async function discover(network: string, kind: "trending" | "new"): Promi
  */
 export async function topTokens(network: string, n = 10) {
   if (!["base", "solana"].includes(network)) throw new HttpError(400, "network must be base or solana");
-  if (!LIVE) return { live: false, network, tokens: [] as DiscoveredToken[], source: "COINGECKO_API_KEY not set", updatedAt: Date.now() };
+  if (!LIVE) return { live: false, network, tokens: [] as DiscoveredToken[], source: "no data provider key set", updatedAt: Date.now() };
+  return viaSource({
+    coingecko: () => topFromCoinGecko(network, n),
+    // CoinMarketCap: the trending list, ordered by 24h volume
+    coinmarketcap: async () => ({
+      live: true,
+      network,
+      tokens: (await cmcDiscover(network, "trending", 50, 10 * 60_000)).sort((a, b) => b.volume24hUsd - a.volume24hUsd).slice(0, n),
+      source: "CoinMarketCap DEX · trending tokens by 24h volume",
+      updatedAt: Date.now(),
+    }),
+  });
+}
+async function topFromCoinGecko(network: string, n: number) {
   const now = Math.floor(Date.now() / 1000);
   const seen = new Set<string>();
   const out: DiscoveredToken[] = [];
@@ -310,6 +349,8 @@ export type RadarRow = {
   score: number;
   verdict: string;
   flags: string[];
+  /** market data provider (missing in batches made before v0.5) */
+  src?: Source;
 };
 export type BatchMeta = { id: string; at: number; nextAt: number; size: number; scored: number; hours: number; perDay: number };
 const radarCache = new Map<string, { at: number; data: { rows: RadarRow[]; updatedAt: number; note?: string; batch?: BatchMeta } }>();
@@ -331,7 +372,17 @@ export async function scoreDiscovered(network: string, d: DiscoveredToken, kind:
     score: r.score,
     verdict: r.verdict,
     flags: r.flagNames,
+    src: s.dataSource === "coinmarketcap" ? "coinmarketcap" : "coingecko",
   };
+}
+
+/** Several CoinGecko pages at once. A page that fails is skipped; when all fail because of the limit, that error is thrown. */
+async function cgPages(urls: string[]): Promise<unknown[]> {
+  const rs = await Promise.allSettled(urls.map((u) => cg(u, 300_000)));
+  const ok = rs.flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
+  const limit = rs.find((r): r is PromiseRejectedResult => r.status === "rejected" && r.reason instanceof LimitError);
+  if (!ok.length && limit) throw limit.reason;
+  return ok;
 }
 
 /**
@@ -339,14 +390,22 @@ export async function scoreDiscovered(network: string, d: DiscoveredToken, kind:
  * (up to 7 pages of new_pools) and the rest from trending pools (up to 3 pages). Pages that fail are skipped.
  */
 export async function batchCandidates(network: string, size = 100) {
-  if (!LIVE) throw new HttpError(400, "COINGECKO_API_KEY is not set, so no batch can be built.");
-  const now = Math.floor(Date.now() / 1000);
-  const [newPages, hotPages] = await Promise.all([
-    Promise.all([1, 2, 3, 4, 5, 6, 7].map((p) => cg(newPoolsPageUrl(PLAN, network, p), 300_000).catch(() => null))),
-    Promise.all([1, 2, 3].map((p) => cg(trendingPoolsPageUrl(PLAN, network, p), 300_000).catch(() => null))),
-  ]);
-  const fresh = newPages.filter(Boolean).flatMap((r) => parseDiscoveredPools(network, r, now));
-  const hot = hotPages.filter(Boolean).flatMap((r) => parseDiscoveredPools(network, r, now));
+  if (!LIVE) throw new HttpError(400, "No data provider key is set (COINGECKO_API_KEY or COINMARKETCAP_API_KEY), so no batch can be built.");
+  const [fresh, hot] = await viaSource<DiscoveredToken[][]>({
+    coingecko: async () => {
+      const now = Math.floor(Date.now() / 1000);
+      const [newPages, hotPages] = await Promise.all([
+        cgPages([1, 2, 3, 4, 5, 6, 7].map((p) => newPoolsPageUrl(PLAN, network, p))),
+        cgPages([1, 2, 3].map((p) => trendingPoolsPageUrl(PLAN, network, p))),
+      ]);
+      return [newPages, hotPages].map((ps) => ps.flatMap((r) => parseDiscoveredPools(network, r, now)));
+    },
+    coinmarketcap: async () => {
+      const lists = await Promise.allSettled([cmcDiscover(network, "new", size, 300_000), cmcDiscover(network, "trending", size, 300_000)]);
+      if (lists.every((l) => l.status === "rejected")) throw (lists[0] as PromiseRejectedResult).reason;
+      return lists.map((l) => (l.status === "fulfilled" ? l.value : []));
+    },
+  });
   const { mixCandidates } = await import("../../core/batch");
   return mixCandidates(fresh, hot, size);
 }
@@ -360,7 +419,7 @@ export async function radar(network = "base") {
     radarCache.set(network, { at: Date.now(), data: fromBatch });
     return fromBatch;
   }
-  if (!LIVE) return { rows: [] as RadarRow[], updatedAt: Date.now(), note: "Set COINGECKO_API_KEY for live radar data." };
+  if (!LIVE) return { rows: [] as RadarRow[], updatedAt: Date.now(), note: "Set COINGECKO_API_KEY or COINMARKETCAP_API_KEY for live radar data." };
   const [fresh, hot] = await Promise.all([discover(network, "new").catch(() => []), discover(network, "trending").catch(() => [])]);
   const seen = new Set<string>();
   const picks = [...fresh.slice(0, 10).map((d) => ({ ...d, kind: "new" as const })), ...hot.slice(0, 8).map((d) => ({ ...d, kind: "trending" as const }))].filter(
@@ -385,11 +444,18 @@ export async function radar(network = "base") {
 const LAUNCH_PAGES = Math.min(10, Math.max(1, Number(process.env.LAUNCH_HEALTH_PAGES ?? 5) || 5));
 export async function launchHealth(network = "solana") {
   if (network !== "solana" && network !== "base") throw new HttpError(400, "network must be solana or base");
-  const pages = await Promise.all(
-    Array.from({ length: LAUNCH_PAGES }, (_, i) => cg(newPoolsPageUrl(PLAN, network, i + 1), 300_000).catch(() => null)),
-  );
-  const ok = pages.filter(Boolean);
-  if (!ok.length) throw new HttpError(502, "CoinGecko returned no new pools (check COINGECKO_API_KEY / plan).");
   const now = Date.now();
+  return viaSource<ReturnType<typeof summarizeLaunches> & { pagesLoaded: number; source: string }>({
+    coingecko: () => launchesFromCoinGecko(network, now),
+    coinmarketcap: async () => {
+      const r = await cmcLaunches(network, LAUNCH_PAGES * 20, now);
+      if (!r.pools.length) throw new HttpError(502, "CoinMarketCap returned no new tokens.");
+      return { ...summarizeLaunches(network, r.pools, now), pagesLoaded: r.pages, source: "CoinMarketCap DEX API · new tokens" };
+    },
+  });
+}
+async function launchesFromCoinGecko(network: string, now: number) {
+  const ok = await cgPages(Array.from({ length: LAUNCH_PAGES }, (_, i) => newPoolsPageUrl(PLAN, network, i + 1)));
+  if (!ok.length) throw new HttpError(502, "CoinGecko returned no new pools (check COINGECKO_API_KEY / plan).");
   return { ...summarizeLaunches(network, parseLaunchPools(network, ok, now), now), pagesLoaded: ok.length, source: "CoinGecko onchain API · new_pools" };
 }

@@ -1,5 +1,5 @@
 // Rug Radar batch (every 4 h → 6 a day): Authorization: Bearer $CRON_SECRET.
-// Call again while any network answers done:false (each call works ~45 s, then saves its progress).
+// Call again while any network answers done:false (each call works ~40 s and saves its progress).
 // ?force=1 rebuilds the current slot's batch from fresh candidates.
 import { NextRequest, NextResponse } from "next/server";
 import { cronAuthorized, markCronRun } from "@/lib/server/cron";
@@ -13,8 +13,12 @@ export async function GET(req: NextRequest) {
   if (!a.ok) return NextResponse.json({ error: a.error }, { status: a.status });
   await markCronRun("batch");
   const force = new URL(req.url).searchParams.get("force") === "1";
-  const per = Math.floor(45_000 / Math.max(1, BATCH_NETWORKS.length));
+  // One time budget for all networks: each gets an equal share of what is left, so a network that is done frees its time.
+  const end = Date.now() + 40_000;
   const runs = [];
-  for (const n of BATCH_NETWORKS) runs.push(await runBatch(n, { deadlineMs: per, force }).catch((e) => ({ network: n, done: false, error: (e as Error).message })));
+  for (const [i, n] of BATCH_NETWORKS.entries()) {
+    const deadlineMs = Math.floor((end - Date.now()) / (BATCH_NETWORKS.length - i));
+    runs.push(await runBatch(n, { deadlineMs, force }).catch((e) => ({ network: n, done: false, error: (e as Error).message })));
+  }
   return NextResponse.json({ ok: true, at: new Date().toISOString(), done: runs.every((r) => r.done), runs });
 }

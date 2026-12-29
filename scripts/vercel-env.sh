@@ -50,6 +50,9 @@ vc whoami >/dev/null 2>&1 || { echo "Not logged in: run  npx vercel login  first
 [ -f .vercel/project.json ] || { echo "Project not linked: run  npx vercel link  first."; exit 1; }
 
 echo "== data + chain"
+for k in COINMARKETCAP_API_KEY DATA_SOURCE ADMIN_WALLETS; do
+  [ -n "$(get "$k")" ] && push "$k" "$(get "$k")"
+done
 for k in COINGECKO_API_KEY COINGECKO_PLAN SEPOLIA_RPC_URL NEXT_PUBLIC_SEPOLIA_RPC_URL RUG_GUARD FREE_API_LIMIT_PER_MIN SOLANA_RPC_URL HELIUS_API_KEY JUPITER_API_KEY; do
   push "$k" "$(get "$k")"
 done

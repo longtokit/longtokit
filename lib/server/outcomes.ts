@@ -6,6 +6,7 @@
 import "server-only";
 import { get, hgetall, hincr, listAll, listPush, set, setNx } from "./store";
 import type { RadarRow } from "./data";
+import type { Source } from "./data-source";
 
 export type Tracked = {
   network: string;
@@ -17,10 +18,12 @@ export type Tracked = {
   flags: string[];
   liq: number;
   t: number;
+  /** provider of the first measurement (missing before v0.5 = CoinGecko) */
+  src?: Source;
   d1?: Check;
   d7?: Check;
 };
-type Check = { liq: number; drop: number; rugged: boolean; at: number };
+type Check = { liq: number; drop: number; rugged: boolean; at: number; src?: Source };
 
 export const RUG_DROP = 0.9;
 const H = 3600_000;
@@ -33,7 +36,7 @@ const ACC = "trk:acc";
 export async function recordRadar(rows: RadarRow[]) {
   const now = Date.now();
   for (const r of rows) {
-    const rec: Tracked = { network: r.network, address: r.address, symbol: r.symbol, kind: r.kind, verdict: r.verdict, score: r.score, flags: r.flags, liq: r.liquidityUsd, t: now };
+    const rec: Tracked = { network: r.network, address: r.address, symbol: r.symbol, kind: r.kind, verdict: r.verdict, score: r.score, flags: r.flags, liq: r.liquidityUsd, t: now, src: r.src ?? "coingecko" };
     if (await setNx(key(r.network, r.address), rec)) {
       await listPush(idx(day(now)), key(r.network, r.address));
       await hincr(ACC, { tracked: 1, [`${r.verdict}|tracked`]: 1 });
@@ -44,8 +47,11 @@ export async function recordRadar(rows: RadarRow[]) {
 /**
  * Re-check due tokens. Lists are in time order, so a per-day cursor marks how far each check (d1 / d7) got;
  * we stop at the first record that is not old enough yet.
+ *
+ * `liquidityOf` answers 0 only when the provider says the token or pool does not exist. It throws when the provider
+ * could not answer (limit, network, bad key): the run then stops and the token is checked next time, never counted as a rug.
  */
-export async function checkOutcomes(liquidityOf: (network: string, address: string) => Promise<number>, opts: { max?: number; deadlineMs?: number } = {}) {
+export async function checkOutcomes(liquidityOf: (network: string, address: string) => Promise<{ liq: number; src: Source }>, opts: { max?: number; deadlineMs?: number } = {}) {
   const max = opts.max ?? 80;
   const t0 = Date.now();
   let checked = 0;
@@ -66,14 +72,19 @@ export async function checkOutcomes(liquidityOf: (network: string, address: stri
         const r = await get<Tracked>(keys[cur]);
         if (!r) continue;
         if (Date.now() - r.t < p.ageH * H) break; // the rest of this list is younger
-        let liq = 0;
+        let now: { liq: number; src: Source };
         try {
-          liq = await liquidityOf(r.network, r.address);
-        } catch {
-          liq = 0; // pool / token no longer resolvable
+          now = await liquidityOf(r.network, r.address);
+        } catch (e) {
+          if ((e as { status?: number }).status === 400) continue; // this address is refused: skip it, not the whole run
+          if (cur !== start) await set(curKey, cur, 40 * 24 * 3600);
+          return { checked, stopped: (e as Error).message };
         }
+        const liq = now.liq;
         const drop = r.liq > 0 ? Math.max(0, 1 - liq / r.liq) : 0;
-        const c: Check = { liq, drop: Math.round(drop * 1000) / 1000, rugged: drop >= RUG_DROP, at: Date.now() };
+        // Two providers can disagree on a pool: a rug is only counted when the same provider measured both times.
+        if (drop >= RUG_DROP && now.src !== (r.src ?? "coingecko")) continue;
+        const c: Check = { liq, drop: Math.round(drop * 1000) / 1000, rugged: drop >= RUG_DROP, at: Date.now(), src: now.src };
         r[p.slot] = c;
         await set(keys[cur], r);
         const n = p.slot === "d1" ? "1" : "7";
@@ -83,7 +94,7 @@ export async function checkOutcomes(liquidityOf: (network: string, address: stri
       if (cur !== start) await set(curKey, cur, 40 * 24 * 3600);
     }
   }
-  return { checked };
+  return { checked, stopped: undefined as string | undefined };
 }
 
 export type AccuracyRow = { verdict: string; tracked: number; n1: number; rug1: number; n7: number; rug7: number };

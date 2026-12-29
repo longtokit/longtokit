@@ -1,7 +1,9 @@
 // Readiness of every Solana Mainnet feature, for /setup → "Solana Mainnet".
 // Reports only booleans, public addresses, latencies and the NAMES of missing env vars: never a secret value.
 import "server-only";
-import { cg, LIVE } from "./data";
+import { cg } from "./data";
+import { HAS_CG, HAS_CMC, sourceStatus } from "./data-source";
+import { cmcUsage } from "./coinmarketcap";
 import { tokenUrl } from "@/core/coingecko-parse";
 import { SOLANA_RPC, SOLANA_RPC_LABEL } from "./solana";
 import { JUP_BASE, JUP_KEYED, jupHeaders } from "./second-opinion";
@@ -57,8 +59,10 @@ async function run(): Promise<Readiness> {
   const add = (c: Check) => checks.push(c);
 
   // ---- data -------------------------------------------------------------------------------------------
-  const [cgr, slot, mint, holders, rc, jup, storeP, tg, cron, fac] = await Promise.all([
-    LIVE ? timed(() => cg(tokenUrl("demo", "solana", USDC), 10 * 60_000)) : Promise.resolve(null),
+  const [src, cmc, cgr, slot, mint, holders, rc, jup, storeP, tg, cron, fac] = await Promise.all([
+    timed(() => sourceStatus()),
+    HAS_CMC ? timed(() => cmcUsage()) : Promise.resolve(null),
+    HAS_CG ? timed(() => cg(tokenUrl("demo", "solana", USDC), 10 * 60_000)) : Promise.resolve(null),
     timed(() => rpc("getSlot", [{ commitment: "confirmed" }])),
     timed(() => rpc("getAccountInfo", [USDC, { encoding: "jsonParsed", commitment: "confirmed" }])),
     timed(() => rpc("getTokenLargestAccounts", [BONK, { commitment: "confirmed" }])),
@@ -73,12 +77,24 @@ async function run(): Promise<Readiness> {
     MAINNET_FACILITATOR_CONFIGURED() ? timed(() => probeMainnetFacilitator()) : Promise.resolve(null),
   ]);
 
+  // CoinMarketCap can stand in for CoinGecko, so a CoinGecko problem is then a warning, not an outage
+  const covered = !!cmc && !cmc.e && src.v?.mode !== "coingecko";
   add(
-    !LIVE
+    !HAS_CG && covered
+      ? { id: "coingecko", label: "CoinGecko API key", status: "warn", detail: "Not set: CoinMarketCap answers instead.", env: ["COINGECKO_API_KEY", "COINGECKO_PLAN"] }
+      : !HAS_CG
       ? { id: "coingecko", label: "CoinGecko API key", status: "missing", detail: "Only the 3 sample tokens work: no live Solana prices, pools or Rug Radar.", env: ["COINGECKO_API_KEY", "COINGECKO_PLAN"], fix: "Get a key at coingecko.com/en/api (Demo works; Pro for higher limits) and set COINGECKO_API_KEY (+ COINGECKO_PLAN=pro for a Pro key)." }
       : cgr?.e
-        ? { id: "coingecko", label: "CoinGecko API key", status: "error", detail: cgr.e, env: ["COINGECKO_API_KEY", "COINGECKO_PLAN"], fix: "Check the key and COINGECKO_PLAN (demo keys start with CG- and use the public host).", ms: cgr.ms }
+        ? { id: "coingecko", label: "CoinGecko API key", status: covered ? "warn" : "error", detail: covered ? `${cgr.e} CoinMarketCap answers instead.` : cgr.e, env: ["COINGECKO_API_KEY", "COINGECKO_PLAN"], fix: "Check the key and COINGECKO_PLAN (demo keys start with CG- and use the public host).", ms: cgr.ms }
         : { id: "coingecko", label: "CoinGecko API key", status: "ok", detail: "Solana onchain data reachable (USDC token lookup).", ms: cgr?.ms },
+  );
+
+  add(
+    !HAS_CMC
+      ? { id: "coinmarketcap", label: "CoinMarketCap API key (backup)", status: "missing", detail: "Optional. Takes over when CoinGecko runs out of calls. Choose the source at /admin.", env: ["COINMARKETCAP_API_KEY", "ADMIN_WALLETS"], fix: "Get a key at pro.coinmarketcap.com (new and trending token lists need the Startup plan or higher)." }
+      : cmc?.e
+        ? { id: "coinmarketcap", label: "CoinMarketCap API key (backup)", status: "error", detail: cmc.e, env: ["COINMARKETCAP_API_KEY"], fix: "Run npm run check:cmc to test the key.", ms: cmc.ms }
+        : { id: "coinmarketcap", label: "CoinMarketCap API key (backup)", status: "ok", detail: `Key accepted. In use now: ${src.v?.active === "coinmarketcap" ? "CoinMarketCap" : "CoinGecko"}.`, ms: cmc?.ms },
   );
 
   const publicRpc = SOLANA_RPC.includes("api.mainnet-beta.solana.com");

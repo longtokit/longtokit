@@ -15,7 +15,7 @@ if (!process.env.CRON_SECRET) {
   console.error("Set CRON_SECRET in .env.local first (npm run deploy:env creates one).");
   process.exit(1);
 }
-for (let i = 1; i <= 12; i++) {
+for (let i = 1; i <= 25; i++) {
   const url = `${base}/api/cron/batch${force && i === 1 ? "?force=1" : ""}`;
   const r = await fetch(url, { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } }).catch((e) => {
     console.error(`Cannot reach ${base}:`, e.cause?.code ?? e.message);
@@ -23,8 +23,9 @@ for (let i = 1; i <= 12; i++) {
   });
   const j = await r.json().catch(() => ({}));
   for (const run of j.runs ?? []) console.log(`[${i}] ${run.network} ${run.id ?? ""}: ${run.scored ?? 0}/${run.of ?? "?"} scored${run.left ? `, ${run.left} left` : ""}${run.error ? `, error: ${run.error}` : ""}`);
+  if (r.status === 504) { console.log(`[${i}] 504: the server ran out of time, calling again`); continue; }
   if (!r.ok) { console.error(r.status, JSON.stringify(j)); process.exit(1); }
   if (j.done) { console.log("done"); process.exit(0); }
 }
-console.error("not finished after 12 calls; run again");
+console.error("not finished after 25 calls; run again");
 process.exit(1);

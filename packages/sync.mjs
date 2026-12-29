@@ -9,5 +9,7 @@ const copy = (from, to, swap = []) => {
   console.log("synced", to);
 };
 copy("../sdk/longtokit-client.ts", "./sdk/src/index.ts");
+copy("../sdk/arena-client.ts", "./sdk/src/arena-client.ts");
+copy("../sdk/arena-client.ts", "./create-longtokit/src/arena.ts");
 copy("../mcp/server.ts", "./mcp/src/index.ts", [['"../sdk/longtokit-client"', '"@longtokit/sdk"']]);
 copy("../integrations/solana-agent-kit/index.ts", "./solana-agent-kit/src/index.ts", [['"../../sdk/longtokit-client"', '"@longtokit/sdk"']]);

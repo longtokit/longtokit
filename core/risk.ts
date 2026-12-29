@@ -85,7 +85,9 @@ export interface TokenSnapshot {
   /** independent signals (RugCheck, Jupiter), when available */
   secondOpinion?: SecondOpinion;
   /** where mint/freeze authority came from */
-  authoritySource?: "rpc" | "coingecko";
+  authoritySource?: "rpc" | "coingecko" | "coinmarketcap";
+  /** provider of the market data in this snapshot */
+  dataSource?: "coingecko" | "coinmarketcap" | "sample";
   /** true if the token is the base token of its top pool (affects trade direction) */
   tokenIsBase?: boolean;
   observedAt: number; // unix seconds

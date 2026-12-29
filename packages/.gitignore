@@ -2,3 +2,6 @@ node_modules/
 */dist/
 */src/
 *.tgz
+# create-longtokit has its own source; only arena.ts is copied by sync.mjs
+!create-longtokit/src/
+create-longtokit/src/arena.ts

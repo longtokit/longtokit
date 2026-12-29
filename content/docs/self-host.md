@@ -23,6 +23,8 @@ Only `COINGECKO_API_KEY` is needed. Without it the app still starts, with three 
 
 | Variable | What it enables |
 |---|---|
+| `COINMARKETCAP_API_KEY` | backup market data when CoinGecko runs out of calls |
+| `ADMIN_WALLETS` | Solana wallets that may open `/admin` and choose the data source |
 | `SOLANA_RPC_URL` or `HELIUS_API_KEY` | faster, more reliable mint-account checks |
 | `JUPITER_API_KEY` | safe swap quotes without the keyless rate limit |
 | `X402_SOLANA_PAY_TO` | receive payments in USDC on Solana |

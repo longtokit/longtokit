@@ -9,17 +9,26 @@ on:
 jobs:
   batch:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Build the batch (call until done)
         env:
           URL: ${{ secrets.LONGTOKIT_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            out=$(curl -sS -m 75 -H "authorization: Bearer $CRON_SECRET" "$URL/api/cron/batch" || echo '{}')
-            echo "[$i] $out" | cut -c1-600
-            if echo "$out" | grep -q '"done":true,"runs"'; then exit 0; fi
-            sleep 5
+          URL=$(printf %s "$URL" | tr -d '[:space:]'); URL=${URL%/}
+          CRON_SECRET=$(printf %s "$CRON_SECRET" | tr -d '[:space:]')
+          [ -n "$URL" ] || { echo "::error::Secret LONGTOKIT_URL is missing"; exit 1; }
+          [ -n "$CRON_SECRET" ] || { echo "::error::Secret CRON_SECRET is missing"; exit 1; }
+          for i in $(seq 1 25); do
+            code=$(curl -sS -m 75 -o /tmp/out.json -w '%{http_code}' -H "authorization: Bearer $CRON_SECRET" "$URL/api/cron/batch") || code="${code:-000}"
+            echo "[$i] HTTP $code $(head -c 600 /tmp/out.json 2>/dev/null)"
+            case "$code" in
+              200) if grep -q '"done":true,"runs"' /tmp/out.json; then exit 0; fi ;;
+              401) echo "::error::CRON_SECRET on GitHub differs from the one on Vercel"; exit 1 ;;
+              503) if grep -q 'CRON_SECRET is not set' /tmp/out.json; then echo "::error::CRON_SECRET is not set on Vercel"; exit 1; fi ;;
+              3??|404) echo "::error::LONGTOKIT_URL is wrong (HTTP $code), use https://app.longtokit.xyz"; exit 1 ;;
+            esac
+            rm -f /tmp/out.json; sleep 10
           done
-          echo "batch not finished after 12 calls" && exit 1
+          echo "::error::Batch not finished after 25 calls"; exit 1

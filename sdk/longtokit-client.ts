@@ -16,6 +16,8 @@ import { registerExactSvmScheme } from "@x402/svm/exact/client";
 import { ExactEvmScheme } from "@x402/evm";
 import { privateKeyToAccount } from "viem/accounts";
 
+export * from "./arena-client";
+
 export type Verdict = "SAFE" | "CAUTION" | "BLOCK";
 export interface TokenCheck {
   network: string;
@@ -77,6 +79,8 @@ const TIER_PREFIX: Record<LongToKitTier, string> = { testnet: "/api", "base-main
 export async function createLongToKitClient(opts: LongToKitOptions = {}) {
   const env = typeof process !== "undefined" ? process.env : ({} as Record<string, string | undefined>);
   const api = (opts.api ?? env.LONGTOKIT_API ?? env.LONGTAIL_API ?? "https://api.longtokit.xyz").replace(/\/$/, "");
+  // token pages live on the app host: https://api.<domain> -> https://app.<domain>; any other host serves both
+  const site = api.replace(/^(https?:\/\/)api\./, "$1app.");
   const max = opts.maxUsdcPerCall ?? Number(env.MAX_USDC_PER_CALL ?? "0.05");
   const solanaSecret = opts.solanaSecret ?? env.SOLANA_AGENT_PRIVATE_KEY;
   const evmKey = opts.evmPrivateKey ?? env.EVM_AGENT_PRIVATE_KEY;
@@ -117,6 +121,10 @@ export async function createLongToKitClient(opts: LongToKitOptions = {}) {
     if (arenaTeam) headers["x-longtokit-arena"] = arenaTeam;
     const res = await (paid ? pay : fetch)(`${api}${path}`, { headers });
     const body = await res.json().catch(() => ({}));
+    if (res.status === 402 && paid && payer?.family === "solana" && /simulation_failed/.test(JSON.stringify(body))) {
+      const fund = tier === "testnet" ? "send test USDC (Solana Devnet) to it from https://faucet.circle.com" : "send USDC on Solana mainnet to it";
+      throw new Error(`LongToKit 402: payment not accepted. The wallet ${payer.address} most likely has too little USDC: ${fund}, then try again. No SOL is needed. (simulation_failed)`);
+    }
     if (!res.ok) throw new Error(`LongToKit ${res.status}: ${(body as { error?: string }).error ?? JSON.stringify(body).slice(0, 200)}`);
     const h = res.headers.get("payment-response");
     let receipt: TokenCheck["paid"] = null;
@@ -131,6 +139,10 @@ export async function createLongToKitClient(opts: LongToKitOptions = {}) {
     api,
     tier,
     payer,
+    /** Credit paid calls from now on to this Agent Arena team (LONGTOKIT_CLIENT_ID does the same at start). */
+    setArenaTeam(id: string) {
+      arenaTeam = id;
+    },
     /** Rug-risk verdict for one token. network: "solana" | "base" | "eth" | "arbitrum" … */
     async checkToken(network: string, address: string): Promise<TokenCheck> {
       const n = network.toLowerCase();
@@ -150,7 +162,7 @@ export async function createLongToKitClient(opts: LongToKitOptions = {}) {
         flags: r.flagNames ?? [],
         priceUsd: s.priceUsd ?? 0,
         liquidityUsd: s.liquidityUsd ?? 0,
-        reportUrl: `${api}/t/${n}/${a}`,
+        reportUrl: `${site}/t/${n}/${a}`,
         source: s.source ?? "",
         secondOpinion: s.secondOpinion,
         paid: receipt,
